@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lingo Party — Đại tiệc tiếng Anh A1–A2 (Nghe · Nói · Đọc · Viết)</title>
-<meta name="description" content="Lingo Party: game học tiếng Anh A1–A2 sinh động với 4 kỹ năng Nghe, Nói, Đọc, Viết và 6 dạng bài tập. Vượt 16 vòng (8 chặng), luyện thêm 72 câu trong Phòng luyện tập, dùng sao trợ giúp và cược sao ở vòng chung kết.">
+<title>Lingo Party — Đại tiệc tiếng Anh A1–B1 (Nghe · Nói · Đọc · Viết)</title>
+<meta name="description" content="Lingo Party: game học tiếng Anh A1–B1 sinh động với 4 kỹ năng Nghe, Nói, Đọc, Viết và 6 dạng bài tập. Vượt 18 vòng (9 chặng), luyện thêm 114 câu trong Phòng luyện tập, dùng sao trợ giúp và cược sao ở vòng chung kết.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#2a1b82">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,14 +29,14 @@
       <span class="brand-logo" aria-hidden="true">🎪</span>
       <div class="brand-text">
         <h1>LINGO<span>PARTY</span></h1>
-        <p>A1–A2 · 4 kỹ năng · 6 dạng bài · 88 câu</p>
+        <p>A1–B1 · 4 kỹ năng · 6 dạng bài · 132 câu</p>
       </div>
     </div>
 
     <div class="track-wrap">
       <div class="track-pill">
-        <span class="track-label" id="hud-round">Vòng 1/16 · Nghe</span>
-        <ol class="track" id="track" aria-label="Tiến độ 16 vòng"></ol>
+        <span class="track-label" id="hud-round">Vòng 1/18 · Nghe</span>
+        <ol class="track" id="track" aria-label="Tiến độ 18 vòng"></ol>
       </div>
     </div>
 
@@ -67,29 +67,29 @@
         <div class="host-avatar" aria-hidden="true">🦉</div>
         <div class="host-info">
           <div class="host-name">MC Cú Ollie <span class="host-role">dẫn chương trình</span></div>
-          <div class="host-bubble" id="host-say" aria-live="polite">Chào mừng tới Lingo Party! Vượt qua 16 vòng (8 chặng) để thành nhà vô địch nhé!</div>
-          <div class="host-sub" id="host-sub">Mỗi vòng là một thử thách tiếng Anh: Nghe, Đọc, Viết, Nói — với 6 dạng bài tập. Bấm “Phòng luyện tập” để luyện thêm 72 câu!</div>
+          <div class="host-bubble" id="host-say" aria-live="polite">Chào mừng tới Lingo Party! Vượt qua 18 vòng (9 chặng) để thành nhà vô địch nhé!</div>
+          <div class="host-sub" id="host-sub">Mỗi vòng là một thử thách tiếng Anh: Nghe, Đọc, Viết, Nói — với 6 dạng bài tập. Bấm “Phòng luyện tập” để luyện thêm 114 câu!</div>
         </div>
       </div>
 
       <details class="rules-card">
         <summary>📜 Luật chơi nhanh</summary>
         <ul>
-          <li><b>🏆 Điểm:</b> trả lời đúng +10 điểm (A1) hoặc +20 điểm (A2). Đúng liên tiếp từ câu thứ hai: thêm +5 điểm mỗi câu.</li>
+          <li><b>🏆 Điểm:</b> trả lời đúng +10 điểm (A1), +20 điểm (A2) hoặc +30 điểm (B1). Đúng liên tiếp từ câu thứ hai: thêm +5 điểm mỗi câu.</li>
           <li><b>❤️ Năng lượng:</b> trả lời sai mất 1 ❤️ và đứt mạch streak. Hết ❤️ là dừng cuộc chơi.</li>
           <li><b>💡 Phao trợ giúp (−1 ⭐):</b> mở gợi ý và loại một đáp án sai của câu hiện tại (mỗi câu một lần).</li>
-          <li><b>⭐ Cược sao ở Chung kết (−1 ⭐):</b> nhân đôi điểm thưởng của vòng 16.</li>
+          <li><b>⭐ Cược sao ở Chung kết (−1 ⭐):</b> nhân đôi điểm thưởng của vòng Chung kết (vòng 18).</li>
           <li><b>💫 Hồi sinh (−1 ⭐):</b> khi hết ❤️, đổi 1 ⭐ lấy 2 ❤️ để chơi tiếp tại chỗ, giữ nguyên điểm.</li>
           <li><b>🎤 Luyện nói:</b> bấm micro và đọc to câu mẫu để nhận +5 điểm mỗi vòng Nói.</li>
-          <li><b>🎯 Phòng luyện tập:</b> 72 câu tự do, 6 dạng bài (trắc nghiệm, xếp từ, điền khuyết, phân loại, nối cặp, gõ đáp án) — không tốn sao.</li>
-          <li><b>🏁 Chiến thắng:</b> vượt qua cả 16 vòng. Sao còn lại được tính vào thành tích cuối cùng!</li>
+          <li><b>🎯 Phòng luyện tập:</b> 114 câu tự do, 6 dạng bài (trắc nghiệm, xếp từ, điền khuyết, phân loại, nối cặp, gõ đáp án) — không tốn sao.</li>
+          <li><b>🏁 Chiến thắng:</b> vượt qua cả 18 vòng. Sao còn lại được tính vào thành tích cuối cùng!</li>
         </ul>
       </details>
 
       <div class="side-spacer"></div>
 
       <button id="install-btn" class="side-btn side-btn-install" type="button" hidden>📲 Cài ứng dụng</button>
-      <button id="practice-btn" class="side-btn side-btn-practice" type="button">🎯 Phòng luyện tập · 72 câu</button>
+      <button id="practice-btn" class="side-btn side-btn-practice" type="button">🎯 Phòng luyện tập · 114 câu</button>
 
       <div class="side-actions">
         <button id="sound-btn" class="side-btn" type="button" aria-pressed="true">🔊 Âm thanh: Bật</button>

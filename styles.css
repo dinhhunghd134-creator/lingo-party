@@ -672,7 +672,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #ffd76a;outline-off
 /* ---------- Bổ sung cho 6 dạng bài & phòng luyện tập trên màn hình hẹp ---------- */
 @media (max-width:960px){
   .track-pill{flex-direction:column;gap:4px;padding:6px 8px;border-radius:16px}
-  .track{gap:2px}
+  .track{gap:2px;overflow-x:auto;scrollbar-width:none}
+  .track::-webkit-scrollbar{display:none}
   .node{width:16px;height:16px;font-size:9px;border-width:1px}
   .node.current{width:19px;height:19px;font-size:10.5px;border-width:1.5px}
   .node.done::after{width:9px;height:9px;font-size:6px;line-height:9px;right:-2px;bottom:-2px}

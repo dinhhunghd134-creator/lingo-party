@@ -1,7 +1,7 @@
 /* Lingo Party — service worker: lưu toàn bộ game vào bộ nhớ đệm để cài lên
    màn hình chính và chơi offline sau lần tải đầu tiên.
    Mỗi lần sửa bất kỳ file nào của game, hãy tăng VERSION để người chơi nhận bản mới. */
-const VERSION = 'lingo-party-v5';
+const VERSION = 'lingo-party-v6';
 const ASSETS = [
   './index.html',
   './styles.css',

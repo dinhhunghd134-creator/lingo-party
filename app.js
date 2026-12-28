@@ -1,6 +1,6 @@
 /* Lingo Party — giao diện & điều khiển trò chơi.
    Mọi thay đổi luật đi qua LingoRules (rules.js) để trạng thái luôn nhất quán.
-   Chế độ: 'race' (16 vòng · 8 chặng) và 'practice' (phòng luyện tập 72 câu). */
+   Chế độ: 'race' (số vòng theo DATA.MAX_LEVEL) và 'practice' (phòng luyện tập theo DATA.BANK.length). */
 (function () {
   'use strict';
 
@@ -36,8 +36,8 @@
   };
 
   var INTRO = {
-    say: 'Chào mừng tới Lingo Party! Vượt qua 16 vòng (8 chặng) để thành nhà vô địch nhé!',
-    sub: 'Mỗi vòng là một thử thách Nghe, Đọc, Viết, Nói với 6 dạng bài tập. Bấm “Phòng luyện tập” để luyện thêm 72 câu!'
+    say: 'Chào mừng tới Lingo Party! Vượt qua ' + DATA.MAX_LEVEL + ' vòng (' + DATA.CHAPTERS.length + ' chặng) để thành nhà vô địch nhé!',
+    sub: 'Mỗi vòng là một thử thách Nghe, Đọc, Viết, Nói với 6 dạng bài tập. Bấm “Phòng luyện tập” để luyện thêm ' + DATA.BANK.length + ' câu!'
   };
 
   var PRACTICE_KEY = 'lingo-party-practice-v1';
@@ -66,7 +66,7 @@
     typeDraft: '',
     raceHost: null,
     practice: {
-      filterSkill: 'all', filterKind: 'all', id: null, q: null, hub: true,
+      filterSkill: 'all', filterKind: 'all', filterCefr: 'all', id: null, q: null, hub: true,
       done: loadPracticeDone(), doneNow: false, feedback: null
     }
   };
@@ -87,9 +87,9 @@
     return n;
   }
   function filteredBank() {
-    var fs = ui.practice.filterSkill, fk = ui.practice.filterKind;
+    var fs = ui.practice.filterSkill, fk = ui.practice.filterKind, fc = ui.practice.filterCefr;
     return DATA.BANK.filter(function (q) {
-      return (fs === 'all' || q.skill === fs) && (fk === 'all' || q.kind === fk);
+      return (fs === 'all' || q.skill === fs) && (fk === 'all' || q.kind === fk) && (fc === 'all' || q.cefr === fc);
     });
   }
 
@@ -416,6 +416,8 @@
       html += '<li class="' + cls + '" style="--sk:' + sk.color + '" title="Vòng ' + lvl + ' · Chặng ' + R.chapterOf(lvl) + ' · ' + sk.vi + ' · ' + q.cefr + ' · ' + DATA.KINDS[q.kind].vi + '">' + sk.icon + '</li>';
     }
     els.track.innerHTML = html;
+    var cur = els.track.querySelector('.node.current, .node.failed');
+    if (cur && window.matchMedia('(max-width:960px)').matches) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
 
   /* =========================================================
@@ -751,11 +753,18 @@
     var done = ui.practice.done;
     var fSkill = [['all', 'Tất cả']].concat(Object.keys(DATA.SKILLS).map(function (k) { return [k, DATA.SKILLS[k].icon + ' ' + DATA.SKILLS[k].vi]; }));
     var fKind = [['all', 'Tất cả']].concat(Object.keys(DATA.KINDS).map(function (k) { return [k, DATA.KINDS[k].icon + ' ' + DATA.KINDS[k].vi]; }));
+    var cefrs = [];
+    DATA.BANK.forEach(function (q) { if (cefrs.indexOf(q.cefr) === -1) cefrs.push(q.cefr); });
+    cefrs.sort();
+    var fCefr = [['all', 'Tất cả']].concat(cefrs.map(function (c) { return [c, c]; }));
     var f = '<div class="filter-row" role="group" aria-label="Lọc theo kỹ năng"><span class="filter-lab">Kỹ năng</span>' + fSkill.map(function (p) {
       return '<button class="filter-chip' + (ui.practice.filterSkill === p[0] ? ' is-on' : '') + '" data-fskill="' + p[0] + '" type="button">' + p[1] + '</button>';
     }).join('') + '</div>' +
       '<div class="filter-row" role="group" aria-label="Lọc theo dạng bài"><span class="filter-lab">Dạng bài</span>' + fKind.map(function (p) {
         return '<button class="filter-chip' + (ui.practice.filterKind === p[0] ? ' is-on' : '') + '" data-fkind="' + p[0] + '" type="button">' + p[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="filter-row" role="group" aria-label="Lọc theo trình độ"><span class="filter-lab">Trình độ</span>' + fCefr.map(function (p) {
+        return '<button class="filter-chip' + (ui.practice.filterCefr === p[0] ? ' is-on' : '') + '" data-fcefr="' + p[0] + '" type="button">' + p[1] + '</button>';
       }).join('') + '</div>';
     var items = list.map(function (q) {
       var sk = DATA.SKILLS[q.skill], kd = DATA.KINDS[q.kind], isDone = !!done[q.id];
@@ -946,7 +955,7 @@
     toast('+' + ev.gain + ' điểm' + (ev.doubled ? ' ×2 ⭐' : '') + (ev.bonus ? ' · 🔥 thưởng chuỗi +' + ev.bonus : ''), 'ok');
     if (ev.kind === 'won') {
       SFX.win();
-      setHost('CHIẾN THẮNG! Bạn đã chinh phục cả ' + DATA.MAX_LEVEL + ' vòng (8 chặng) Lingo Party!', 'Cùng ngắm bảng thành tích và thử lại với chiến lược khác nhé!');
+      setHost('CHIẾN THẮNG! Bạn đã chinh phục cả ' + DATA.MAX_LEVEL + ' vòng (' + DATA.CHAPTERS.length + ' chặng) Lingo Party!', 'Cùng ngắm bảng thành tích và thử lại với chiến lược khác nhé!');
       setTimeout(function () { burstConfetti(64); }, 380);
     } else {
       var n = (S.firstTry + S.level + S.energy) % PRAISE.length;
@@ -1206,6 +1215,7 @@
     if (t.classList.contains('hub-item')) { startPracticeQuestion(t.getAttribute('data-bank-id')); return; }
     if (t.hasAttribute('data-fskill')) { ui.practice.filterSkill = t.getAttribute('data-fskill'); render(); return; }
     if (t.hasAttribute('data-fkind')) { ui.practice.filterKind = t.getAttribute('data-fkind'); render(); return; }
+    if (t.hasAttribute('data-fcefr')) { ui.practice.filterCefr = t.getAttribute('data-fcefr'); render(); return; }
   });
 
   document.addEventListener('input', function (ev) {

@@ -35,7 +35,8 @@
     { no: 5, title: 'Nghe hiểu tình huống' },
     { no: 6, title: 'Đọc hiểu thông tin' },
     { no: 7, title: 'Ngữ pháp & phân loại' },
-    { no: 8, title: 'Toả sáng & Chung kết' }
+    { no: 8, title: 'Toả sáng' },
+    { no: 9, title: 'Chinh phục B1 & Chung kết' }
   ];
 
   const LEVELS = [
@@ -301,8 +302,8 @@
       vi: 'Đi thẳng rồi rẽ trái tại đèn giao thông.'
     },
     {
-      id: 'r16', skill: 'speak', cefr: 'A2', kind: 'mc', finale: true,
-      title: 'Gọi món ở nhà hàng', task: 'Chung kết: luyện nói theo mẫu rồi chọn ý đúng',
+      id: 'r16', skill: 'speak', cefr: 'A2', kind: 'mc',
+      title: 'Gọi món ở nhà hàng', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
       scene: { name: 'Cô phục vụ', avatar: '👩‍🍳', line: 'Are you ready to order?' },
       say: {
         text: "I'd like a chicken salad and a glass of orange juice, please.",
@@ -320,6 +321,50 @@
       hint: '“I’d like + món ăn / thức uống” là mẫu câu gọi món lịch sự. “Chicken salad” và “orange juice” đều là đồ ăn, thức uống.',
       explain: '“I’d like a chicken salad and a glass of orange juice, please.” = Tôi muốn một suất salad gà và một ly nước cam.',
       vi: 'Tôi muốn một suất salad gà và một ly nước cam.'
+    },
+
+    /* ══════════ CHẶNG 9 · B1 · ĐỌC & NÓI ══════════ */
+    {
+      id: 'r17', skill: 'read', cefr: 'B1', kind: 'mc',
+      title: 'Kế hoạch cuối tuần', task: 'Đọc tin nhắn và trả lời câu hỏi',
+      passage: {
+        type: 'note', tag: '📝 Tin nhắn', to: 'Gửi: Huy', greet: 'Hey Huy,',
+        lines: ["I've finished my homework, so I'm free after 4 p.m. Let's go to the cinema — there's a new movie I really want to see. If it rains, we can watch it tomorrow instead."],
+        sign: '— Lan'
+      },
+      ask: 'What will Lan and Huy do if it rains?',
+      askVi: 'Nếu trời mưa, Lan và Huy sẽ làm gì?',
+      options: [
+        { id: 'a', text: 'Go to the cinema today' },
+        { id: 'b', text: 'Watch the movie tomorrow' },
+        { id: 'c', text: 'Do more homework together' },
+        { id: 'd', text: 'Cancel the whole plan' }
+      ],
+      answer: 1, eliminate: 0,
+      hint: '“If it rains, we can watch it tomorrow instead.” = Nếu trời mưa, chúng ta có thể xem phim vào ngày mai.',
+      explain: '“If it rains, we can watch it tomorrow instead.” — Nếu trời mưa, hai người sẽ xem phim vào ngày mai thay vì hôm nay. Cấu trúc câu điều kiện loại 1: If + hiện tại_simple, will/can + V.',
+      vi: 'Xem phim vào ngày mai.'
+    },
+    {
+      id: 'r18', skill: 'speak', cefr: 'B1', kind: 'mc', finale: true,
+      title: 'Lời khuyên cho chuyến đi', task: 'Chung kết: luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Bạn thân', avatar: '🧑‍🤝‍🧑', line: "I'm going to the mountains next week, but I'm not sure what to bring." },
+      say: {
+        text: 'You should take good shoes and a raincoat, just in case the weather changes.',
+        vi: 'Bạn nên mang theo dép tốt và áo mưa, phòng trường hợp thời tiết thay đổi.',
+        keywords: ['should', 'shoes', 'raincoat', 'just', 'case', 'weather'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn hỏi đường đến nhà ga' },
+        { id: 'b', text: 'Khi bạn đưa lời khuyên cho ai đó chuẩn bị cho một việc' },
+        { id: 'c', text: 'Khi bạn gọi món ăn trong quán' },
+        { id: 'd', text: 'Khi bạn kể về một kỳ nghỉ đã qua' }
+      ],
+      answer: 1, eliminate: 2,
+      hint: '“You should + V” là mẫu câu đưa lời khuyên; “just in case” = phòng trường hợp.',
+      explain: '“You should take good shoes and a raincoat, just in case the weather changes.” = Bạn nên mang dép tốt và áo mưa, phòng trường hợp thời tiết thay đổi. “Should” + V là cách khuyên bảo phổ biến ở trình độ B1.',
+      vi: 'Bạn nên mang theo dép tốt và áo mưa, phòng trường hợp thời tiết thay đổi.'
     }
   ];
 
@@ -1451,6 +1496,654 @@
       hint: '“Congratulations!” là lời chúc mừng khi người khác thành công hoặc thắng lợi.',
       explain: '“Congratulations! That’s wonderful news!” = Chúc mừng nhé! Đó là tin tuyệt vời!',
       vi: 'Chúc mừng nhé! Đó là tin tuyệt vời!'
+    },
+
+    /* ══════════ B1 · NGHE ══════════ */
+    {
+      id: 'b-l19', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Kế hoạch cuối tuần', audio: { text: 'I am going to visit my aunt in Da Nang this weekend because she has been ill.', rate: 0.9 },
+      ask: 'Nghe và chọn lý do người nói sẽ đi thăm cô:',
+      options: [
+        { text: 'Cô ấy đã bị ốm.' },
+        { text: 'Cô ấy rất vui.' },
+        { text: 'Người nói phải học bài.' },
+        { text: 'Cô ấy sống ở Đà Nẵng từ lâu.' }
+      ],
+      answer: 0, eliminate: 2,
+      hint: 'Nghe kỹ "because she has been ill" — lý do là cô ấy bị ốm.',
+      explain: '"I am going to visit my aunt in Da Nang this weekend because she has been ill." — Tôi sẽ đi thăm cô ở Đà Nẵng cuối tuần này vì cô ấy đã bị ốm.',
+      vi: 'Tôi sẽ đi thăm cô ở Đà Nẵng cuối tuần này vì cô ấy đã bị ốm.'
+    },
+    {
+      id: 'b-l20', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Hỏi đường', audio: { text: 'Excuse me, could you tell me how I can get to the train station? I am in a hurry.', rate: 0.9 },
+      ask: 'Người nói muốn làm gì:',
+      options: [
+        { text: 'Hỏi đường đến ga tàu.' },
+        { text: 'Hỏi giờ.' },
+        { text: 'Mua vé tàu.' },
+        { text: 'Bắt taxi.' }
+      ],
+      answer: 0, eliminate: 3,
+      hint: '"how I can get to the train station" = làm sao để đến ga tàu.',
+      explain: '"Excuse me, could you tell me how I can get to the train station? I am in a hurry." — Xin lỗi, bạn có thể chỉ cho tôi cách đến ga tàu không? Tôi đang gấp.',
+      vi: 'Xin lỗi, bạn có thể chỉ cho tôi cách đến ga tàu không? Tôi đang gấp.'
+    },
+    {
+      id: 'b-l21', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Đổi ý tưởng', audio: { text: 'At first I wanted to study engineering, but I decided to change and study design instead.', rate: 0.9 },
+      ask: 'Cuối cùng người nói chọn học gì:',
+      options: [
+        { text: 'Thiết kế.' },
+        { text: 'Kỹ thuật.' },
+        { text: 'Y tế.' },
+        { text: 'Ngôn ngữ.' }
+      ],
+      answer: 0, eliminate: 1,
+      hint: 'Nghe "decided to change and study design instead" — quyết định đổi sang học thiết kế.',
+      explain: '"At first I wanted to study engineering, but I decided to change and study design instead." — Ban đầu tôi muốn học kỹ thuật, nhưng tôi quyết định đổi sang học thiết kế.',
+      vi: 'Ban đầu tôi muốn học kỹ thuật, nhưng tôi quyết định đổi sang học thiết kế.'
+    },
+    {
+      id: 'b-l22', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Lời khuyên', audio: { text: 'If I were you, I would save some money before booking the trip, because flights are expensive now.', rate: 0.9 },
+      ask: 'Người nói khuyên nên làm gì trước khi đặt vé:',
+      options: [
+        { text: 'Tiết kiệm một khoản tiền.' },
+        { text: 'Hủy chuyến đi.' },
+        { text: 'Mua vé ngay lập tức.' },
+        { text: 'Đi bằng tàu thay vì máy bay.' }
+      ],
+      answer: 0, eliminate: 2,
+      hint: '"I would save some money before booking the trip" — nên tiết kiệm tiền trước.',
+      explain: '"If I were you, I would save some money before booking the trip, because flights are expensive now." — Nếu tôi là bạn, tôi sẽ tiết kiệm một khoản trước khi đặt vé, vì giá vé máy bay đang đắt.',
+      vi: 'Nếu tôi là bạn, tôi sẽ tiết kiệm một khoản trước khi đặt vé, vì giá vé máy bay đang đắt.'
+    },
+    {
+      id: 'b-l23', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Trễ công việc', audio: { text: 'I am sorry I am late. I missed the bus and had to wait twenty minutes for the next one.', rate: 0.88 },
+      ask: 'Vì sao người nói đến muộn:',
+      options: [
+        { text: 'Bắt nhầm chuyến và phải đợi chuyến tiếp.' },
+        { text: 'Xe bus bị hỏng giữa đường.' },
+        { text: 'Kẹt đường suốt một tiếng.' },
+        { text: 'Thức dậy quá muộn.' }
+      ],
+      answer: 0, eliminate: 3,
+      hint: '"I missed the bus and had to wait twenty minutes for the next one" — lỡ xe, phải đợi chuyến tiếp 20 phút.',
+      explain: '"I am sorry I am late. I missed the bus and had to wait twenty minutes for the next one." — Xin lỗi tôi đến muộn. Tôi lỡ mất xe buýt và phải đợi hai mươi phút cho chuyến tiếp theo.',
+      vi: 'Xin lỗi tôi đến muộn. Tôi lỡ mất xe buýt và phải đợi hai mươi phút cho chuyến tiếp theo.'
+    },
+    {
+      id: 'b-l24', skill: 'listen', cefr: 'B1', kind: 'mc',
+      title: 'Dọn nhà mới', audio: { text: 'We have just moved into our new house. We are tired, but we are happy to have a garden now.', rate: 0.9 },
+      ask: 'Người nói vừa làm gì:',
+      options: [
+        { text: 'Vừa chuyển vào nhà mới.' },
+        { text: 'Đã sửa lại nhà cũ.' },
+        { text: 'Đang tìm nhà mới.' },
+        { text: 'Vừa xây một cái vườn.' }
+      ],
+      answer: 0, eliminate: 1,
+      hint: '"We have just moved into our new house" — vừa chuyển vào nhà mới.',
+      explain: '"We have just moved into our new house. We are tired, but we are happy to have a garden now." — Chúng tôi vừa chuyển vào nhà mới. Chúng tôi mệt, nhưng vui vì giờ có vườn.',
+      vi: 'Chúng tôi vừa chuyển vào nhà mới. Chúng tôi mệt, nhưng vui vì giờ có vườn.'
+    },
+
+    /* ══════════ B1 · NGHE · xếp thẻ từ ══════════ */
+    {
+      id: 'b-l25', skill: 'listen', cefr: 'B1', kind: 'builder',
+      title: 'Học được ba năm', audio: { text: 'I have been learning English for three years.', rate: 0.85 },
+      ask: 'Nghe rồi xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['English', 'for', 'years', 'learning', 'I', 'have', 'been', 'three'],
+      order: [4, 5, 6, 3, 0, 1, 7, 2],
+      sentence: 'I have been learning English for three years.',
+      hint: 'Thì hiện tại hoàn thành tiếp diễn: have/has been + V-ing. “for three years” = trong ba năm.',
+      explain: '“I have been learning English for three years.” = Tôi đã và đang học tiếng Anh được ba năm. Cấu trúc: have been + V-ing chỉ hành động kéo dài từ quá khứ đến hiện tại.',
+      vi: 'Tôi đã và đang học tiếng Anh được ba năm.'
+    },
+    {
+      id: 'b-l26', skill: 'listen', cefr: 'B1', kind: 'builder',
+      title: 'Dự báo trời mưa', audio: { text: 'If it rains tomorrow, we will stay at home.', rate: 0.88 },
+      ask: 'Nghe rồi xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['home', 'tomorrow', 'If', 'stay', 'we', 'at', 'it', 'rains', 'will'],
+      order: [2, 6, 7, 1, 4, 8, 3, 5, 0],
+      sentence: 'If it rains tomorrow, we will stay at home.',
+      hint: 'Câu điều kiện loại 1: If + hiện tại simple, will + V. “stay at home” = ở nhà.',
+      explain: '“If it rains tomorrow, we will stay at home.” = Nếu ngày mai trời mưa, chúng ta sẽ ở nhà. Sau “if” dùng thì hiện tại, sau đó dùng “will + V”.',
+      vi: 'Nếu ngày mai trời mưa, chúng ta sẽ ở nhà.'
+    },
+    {
+      id: 'b-l27', skill: 'listen', cefr: 'B1', kind: 'builder',
+      title: 'Lời kể lại', audio: { text: 'She asked me where I lived.', rate: 0.88 },
+      ask: 'Nghe rồi xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['lived', 'where', 'me', 'She', 'asked', 'I'],
+      order: [3, 4, 2, 1, 5, 0],
+      sentence: 'She asked me where I lived.',
+      hint: 'Câu kểại (reported speech): “asked me where I lived” — hỏi tôi rằng tôi sống ở đâu. Động từ lùi thì: live → lived.',
+      explain: '“She asked me where I lived.” = Cô ấy hỏi tôi là tôi sống ở đâu. Khi kể lại câu hỏi, động từ thường lùi về quá khứ (live → lived).',
+      vi: 'Cô ấy hỏi tôi là tôi sống ở đâu.'
+    },
+
+    /* ══════════ B1 · ĐỌC · suy luận ══════════ */
+    {
+      id: 'b-r19', skill: 'read', cefr: 'B1', kind: 'mc',
+      title: 'Email về chuyến đi', task: 'Đọc email và trả lời câu hỏi',
+      passage: {
+        type: 'email', tag: '📧 Email', to: 'From: Maria · To: Ba', greet: 'Hi Ba,',
+        lines: ["I've already booked our hotel in Da Nang, and I found a great place to rent a motorbike. However, I'm worried about the weather — the forecast says it might rain a lot next week. What do you think we should do?"],
+        sign: '— Maria'
+      },
+      ask: 'What is Maria worried about?',
+      askVi: 'Maria lo lắng về điều gì?',
+      options: [
+        { id: 'a', text: 'The hotel is too expensive.' },
+        { id: 'b', text: 'It might rain a lot next week.' },
+        { id: 'c', text: 'She cannot find a motorbike.' },
+        { id: 'd', text: 'Ba does not like Da Nang.' }
+      ],
+      answer: 1, eliminate: 0,
+      hint: 'Tìm cụm “I’m worried about” — cô ấy lo về thời tiết: “it might rain a lot next week”.',
+      explain: '“I’m worried about the weather — the forecast says it might rain a lot next week.” — Tôi lo về thời tiết — dự báo nói rằng có thể mưa nhiều vào tuần tới.',
+      vi: 'Tuần tới có thể mưa nhiều.'
+    },
+    {
+      id: 'b-r20', skill: 'read', cefr: 'B1', kind: 'mc',
+      title: 'Thông báo tình nguyện', task: 'Đọc thông báo và trả lời câu hỏi',
+      passage: {
+        type: 'notice', tag: '📢 Thông báo', to: 'Nhóm tình nguyện thư viện', greet: 'Hello everyone,',
+        lines: ["Our book-drive weekend is set for Saturday and Sunday. If you would like to help, please bring a bag of old books and come to the community centre at 9 a.m. on Saturday. You do not need any experience — we will show you everything."],
+        sign: '— Nhóm tổ chức'
+      },
+      ask: 'What do we know about the book-drive?',
+      askVi: 'Chúng ta biết gì về hoạt động quyên góp sách?',
+      options: [
+        { id: 'a', text: 'You need experience to join.' },
+        { id: 'b', text: 'It only happens on Sunday.' },
+        { id: 'c', text: 'Helpers should bring old books.' },
+        { id: 'd', text: 'It starts at 9 p.m.' }
+      ],
+      answer: 2, eliminate: 0,
+      hint: '“please bring a bag of old books” — người tham gia mang theo sách cũ. Không cần kinh nghiệm, diễn ra cả hai ngày, bắt đầu 9 giờ sáng.',
+      explain: '“If you would like to help, please bring a bag of old books...” — Nếu bạn muốn giúp đỡ, hãy mang theo một túi sách cũ. Thông báo khẳng định người tham gia không cần kinh nghiệm.',
+      vi: 'Người tham gia nên mang theo sách cũ.'
+    },
+    {
+      id: 'b-r21', skill: 'read', cefr: 'B1', kind: 'mc',
+      title: 'Buổi đầu đi làm', task: 'Đọc đoạn kể và trả lời câu hỏi',
+      passage: {
+        type: 'story', tag: '📖 Đoạn kể', to: 'Nhật ký của Trang', greet: 'Monday,',
+        lines: ["Today was my first day at the new café. I was a little nervous because I had never served coffee before. My manager was patient, though, and she showed me every step. By the end of the day, I finally felt proud of myself."],
+        sign: '— Trang'
+      },
+      ask: 'How did Trang feel at the end of the day?',
+      askVi: 'Cuối ngày, Trang cảm thấy thế nào?',
+      options: [
+        { id: 'a', text: 'She felt proud of herself.' },
+        { id: 'b', text: 'She felt very nervous.' },
+        { id: 'c', text: 'She was angry with her manager.' },
+        { id: 'd', text: 'She was scared of serving coffee.' } ],
+      answer: 0, eliminate: 1,
+      hint: 'Câu cuối: “I finally felt proud of myself” — cuối cùng cô ấy tự hào về bản thân. Sự lo lắng chỉ là lúc mới đầu.',
+      explain: '“By the end of the day, I finally felt proud of myself.” — Đến cuối ngày, cô ấy cuối cùng đã cảm thấy tự hào về bản thân. Ban đầu hơi lo vì chưa từng phục vụ cà phê, nhưng quản lý rất kiên nhẫn.',
+      vi: 'Cô ấy cảm thấy tự hào về bản thân.'
+    },
+
+    /* ══════════ B1 · ĐỌC · điền khuyết ══════════ */
+    {
+      id: 'b-r24', skill: 'read', cefr: 'B1', kind: 'cloze',
+      title: 'Lịch hoạt động câu lạc bộ', task: 'Đọc lịch và điền từ còn thiếu',
+      sample: 'read',
+      ask: 'Chọn từ đúng trong ngân từ để điền vào chỗ trống:',
+      text: 'Our club meets [0] Monday and Wednesday. We meet [1] the library room because it is quieter, and we always finish [2] 5 p.m.',
+      bank: ['on', 'in', 'at', 'by'],
+      answers: [0, 1, 2],
+      hint: 'Ngày dùng “on” (on Monday); trong phòng dùng “in” (in the room); giờ cụ thể dùng “at” (at 5 p.m.).',
+      explain: '“Our club meets on Monday and Wednesday. We meet in the library room because it is quieter, and we always finish at 5 p.m.” — Câu lạc bộ của chúng tôi gặp nhau vào thứ Hai và thứ Tư. Chúng tôi gặp trong phòng thư viện vì nó yên hơn, và luôn kết thúc lúc 5 giờ chiều.',
+      vi: 'Câu lạc bộ gặp nhau vào thứ Hai và thứ Tư, trong phòng thư viện, kết thúc lúc 5 giờ chiều.'
+    },
+    {
+      id: 'b-r25', skill: 'read', cefr: 'B1', kind: 'cloze',
+      title: 'Trả lời email của bạn', task: 'Đọc email và điền từ còn thiếu',
+      sample: 'read',
+      ask: 'Chọn từ đúng trong ngân từ để điền vào chỗ trống:',
+      text: 'Thanks for your email! I have [0] finished my homework, [1] I can join the trip. However, I [2] stay long because I have exams next week.',
+      bank: ['just', 'so', "can't", 'but'],
+      answers: [0, 1, 2],
+      hint: '“have just finished” = vừa mới xong; “so” = vì vậy nên có thể đi; “can’t stay long” = không thể ở lâu.',
+      explain: '“Thanks for your email! I have just finished my homework, so I can join the trip. However, I can’t stay long because I have exams next week.” — Cảm ơn bạn vì đã gửi email! Tôi vừa mới xong bài tập, nên tôi có thể đi chuyến đi. Tuy nhiên, tôi không thể ở lâu vì tuần tới có thi.',
+      vi: 'Tôi vừa xong bài tập nên có thể đi chuyến đi, nhưng không thể ở lâu vì tuần tới có thi.'
+    },
+    {
+      id: 'b-r26', skill: 'read', cefr: 'B1', kind: 'cloze',
+      title: 'Chuyến đi trong quá khứ', task: 'Đọc đoạn kể và điền từ còn thiếu',
+      sample: 'read',
+      ask: 'Chọn từ đúng trong ngân từ để điền vào chỗ trống:',
+      text: 'Last summer, we [0] to Hue. We [1] visited the old town and [2] many delicious dishes there.',
+      bank: ['went', 'all', 'ate', 'go'],
+      answers: [0, 1, 2],
+      hint: '“went” là quá khứ của “go” (we went to Hue); “all visited” = tất cả đều thăm; “ate” là quá khứ của “eat”.',
+      explain: '“Last summer, we went to Hue. We all visited the old town and ate many delicious dishes there.” — Mùa hè năm ngoái, chúng tôi đi Huế. Tất cả đều thăm khu phố cổ và ăn nhiều món ngon ở đó.',
+      vi: 'Mùa hè năm ngoái chúng tôi đi Huế, thăm khu phố cổ và ăn nhiều món ngon.'
+    },
+
+    /* ══════════ B1 · VIẾT · xếp thẻ từ ══════════ */
+    {
+      id: 'b-w21', skill: 'write', cefr: 'B1', kind: 'builder',
+      title: 'Làm việc từ năm 2020', task: 'Xếp các thẻ từ thành câu tiếng Anh đúng',
+      ask: 'Xếp các thẻ từ thành câu tiếng Anh hoàn chỉnh:',
+      cueVi: 'Tôi đã làm việc ở đây từ năm 2020.',
+      chips: ['working', 'have', 'been', 'I', 'here', 'since', '2020'],
+      order: [3, 1, 2, 0, 4, 5, 6],
+      sentence: 'I have been working here since 2020.',
+      hint: 'Thì hiện tại hoàn thành tiếp diễn: “have been + V-ing”. “since + mốc thời gian” (since 2020) đi với thì này.',
+      explain: '“I have been working here since 2020.” = Tôi đã làm việc ở đây từ năm 2020. Hành động bắt đầu quá khứ và còn tiếp diễn đến hiện tại.',
+      vi: 'Tôi đã làm việc ở đây từ năm 2020.'
+    },
+    {
+      id: 'b-w22', skill: 'write', cefr: 'B1', kind: 'builder',
+      title: 'Mệnh đề quan hệ', task: 'Xếp các thẻ từ thành câu tiếng Anh đúng',
+      ask: 'Xếp các thẻ từ thành câu tiếng Anh hoàn chỉnh:',
+      cueVi: 'Người phụ nữ sống cạnh nhà là bác sĩ.',
+      chips: ['woman', 'doctor', 'who', 'The', 'lives', 'is', 'a', 'next', 'door'],
+      order: [3, 0, 2, 4, 7, 8, 5, 6, 1],
+      sentence: 'The woman who lives next door is a doctor.',
+      hint: 'Mệnh đề quan hệ: “who lives next door” bổ sung cho “the woman”. “next door” = cạnh nhà.',
+      explain: '“The woman who lives next door is a doctor.” = Người phụ nữ sống cạnh nhà là bác sĩ. “Who” thay cho người, đứng ngay sau danh từ chỉ người.',
+      vi: 'Người phụ nữ sống cạnh nhà là bác sĩ.'
+    },
+    {
+      id: 'b-w23', skill: 'write', cefr: 'B1', kind: 'builder',
+      title: 'Câu bị động', task: 'Xếp các thẻ từ thành câu tiếng Anh đúng',
+      ask: 'Xếp các thẻ từ thành câu tiếng Anh hoàn chỉnh:',
+      cueVi: 'Xe đạp của tôi đã bị mất trộm hôm qua.',
+      chips: ['bike', 'was', 'My', 'stolen', 'yesterday'],
+      order: [2, 0, 1, 3, 4],
+      sentence: 'My bike was stolen yesterday.',
+      hint: 'Câu bị động ở quá khứ đơn: “was/were + V3 (stolen)”. Không cần nêu kẻ trộm.',
+      explain: '“My bike was stolen yesterday.” = Xe đạp của tôi đã bị mất trộm hôm qua. Công thức bị động: was + V3.',
+      vi: 'Xe đạp của tôi đã bị mất trộm hôm qua.'
+    },
+    {
+      id: 'b-w24', skill: 'write', cefr: 'B1', kind: 'builder',
+      title: 'Đoán về quá khứ', task: 'Xếp các thẻ từ thành câu tiếng Anh đúng',
+      ask: 'Xếp các thẻ từ thành câu tiếng Anh hoàn chỉnh:',
+      cueVi: 'Chắc cô ấy đã quên cuộc họp của chúng tôi rồi.',
+      chips: ['must', 'have', 'forgotten', 'She', 'our', 'meeting'],
+      order: [3, 0, 1, 2, 4, 5],
+      sentence: 'She must have forgotten our meeting.',
+      hint: 'Đoán chắc chắn về việc đã qua: “must have + V3 (forgotten)”.',
+      explain: '“She must have forgotten our meeting.” = Chắc cô ấy đã quên cuộc họp của chúng tôi rồi. “Must have + V3” dùng để suy đoán có độ chắc chắn cao.',
+      vi: 'Chắc cô ấy đã quên cuộc họp của chúng tôi rồi.'
+    },
+    {
+      id: 'b-w25', skill: 'write', cefr: 'B1', kind: 'builder',
+      title: 'Mong gặp lại', task: 'Xếp các thẻ từ thành câu tiếng Anh đúng',
+      ask: 'Xếp các thẻ từ thành câu tiếng Anh hoàn chỉnh:',
+      cueVi: 'Tôi mong được gặp lại bạn.',
+      chips: ['forward', 'looking', 'to', 'seeing', 'I', 'am', 'you', 'again'],
+      order: [4, 5, 1, 0, 2, 3, 6, 7],
+      sentence: 'I am looking forward to seeing you again.',
+      hint: 'Cụm “look forward to + V-ing” = mong đợi làm gì. Sau “to” là động từ V-ing (seeing), không phải nguyên mẫu.',
+      explain: '“I am looking forward to seeing you again.” = Tôi mong được gặp lại bạn. Đây là mẫu câu lịch sự hay dùng khi chia tay hoặc viết thư.',
+      vi: 'Tôi mong được gặp lại bạn.'
+    },
+
+    /* ══════════ B1 · VIẾT · điền khuyết ══════════ */
+    {
+      id: 'b-w26', skill: 'write', cefr: 'B1', kind: 'cloze',
+      title: 'Câu điều kiện loại 2', task: 'Chọn từ đúng để hoàn thành câu',
+      cueVi: 'Nếu tôi có tiền, tôi sẽ mua một ngôi nhà lớn.',
+      ask: 'Chọn từ đúng để điền vào chỗ trống:',
+      text: 'If I [0] rich, I [1] buy a big house.',
+      bank: ['were', 'would', 'was', 'will'],
+      answers: [0, 1],
+      hint: 'Câu điều kiện loại 2: “If + quá khứ đơn (were), would + V”. Với “to be”, dùng “were” cho mọi ngôi.',
+      explain: '“If I were rich, I would buy a big house.” = Nếu tôi có tiền, tôi sẽ mua một ngôi nhà lớn. Điều kiện loại 2 nói về tình huống không thật ở hiện tại.',
+      vi: 'Nếu tôi có tiền, tôi sẽ mua một ngôi nhà lớn.'
+    },
+    {
+      id: 'b-w27', skill: 'write', cefr: 'B1', kind: 'cloze',
+      title: 'Đại từ quan hệ & superlative', task: 'Chọn từ đúng để hoàn thành câu',
+      cueVi: 'Đây là bài hát cô ấy hát ở bữa tiệc. Đó là bài hát hay nhất tôi từng nghe.',
+      ask: 'Chọn từ đúng để điền vào chỗ trống:',
+      text: 'This is the song [0] she sang at the party. It is the [1] beautiful song I have ever heard.',
+      bank: ['that', 'most', 'who', 'more'],
+      answers: [0, 1],
+      hint: '“that/which” thay cho đồ vật (the song); superlative: “the most + tính từ” đi với “ever heard”.',
+      explain: '“This is the song that she sang at the party. It is the most beautiful song I have ever heard.” — Đây là bài hát cô ấy hát ở bữa tiệc. Đó là bài hát hay nhất tôi từng nghe.',
+      vi: 'Đây là bài hát cô ấy hát ở bữa tiệc. Đó là bài hát hay nhất tôi từng nghe.'
+    },
+    {
+      id: 'b-w28', skill: 'write', cefr: 'B1', kind: 'cloze',
+      title: 'V-ing hay to + V?', task: 'Chọn từ đúng để hoàn thành câu',
+      cueVi: 'Tôi thích đọc sách và tôi đã quyết định mua cuốn này.',
+      ask: 'Chọn từ đúng để điền vào chỗ trống:',
+      text: 'I enjoy [0] books and I decided [1] this one.',
+      bank: ['reading', 'to buy', 'to read', 'buying'],
+      answers: [0, 1],
+      hint: '“enjoy + V-ing” (enjoy reading); “decide + to + V” (decide to buy). Hai động từ này đi với hai cấu trúc khác nhau.',
+      explain: '“I enjoy reading books and I decided to buy this one.” = Tôi thích đọc sách và đã quyết định mua cuốn này. enjoy + V-ing; decide + to + V.',
+      vi: 'Tôi thích đọc sách và đã quyết định mua cuốn này.'
+    },
+    {
+      id: 'b-w29', skill: 'write', cefr: 'B1', kind: 'cloze',
+      title: 'Thói quen trong quá khứ', task: 'Chọn từ đúng để hoàn thành câu',
+      cueVi: 'Khi tôi còn nhỏ, tôi hay chơi ngoài trời mỗi ngày, nhưng giờ tôi không chơi nhiều nữa.',
+      ask: 'Chọn từ đúng để điền vào chỗ trống:',
+      text: 'When I was young, I [0] play outside every day, but I [1] play much now.',
+      bank: ['would', "don't", 'will', 'use'],
+      answers: [0, 1],
+      hint: '“would + V” nói thói quen đã qua (giống “used to”); hiện tại phủ định với “I” dùng “don’t”.',
+      explain: '“When I was young, I would play outside every day, but I don’t play much now.” = Khi còn nhỏ, tôi hay chơi ngoài trời mỗi ngày, nhưng giờ không chơi nhiều nữa.',
+      vi: 'Khi còn nhỏ, tôi hay chơi ngoài trời mỗi ngày, nhưng giờ không chơi nhiều nữa.'
+    },
+
+    /* ══════════ B1 · VIẾT · phân loại ══════════ */
+    {
+      id: 'b-w30', skill: 'write', cefr: 'B1', kind: 'sort',
+      title: 'Giới từ đi với động từ', task: 'Phân loại động từ theo giới từ đi kèm',
+      ask: 'Phân loại động từ theo giới từ đi kèm:',
+      buckets: [
+        { label: '+ in', emoji: '🔷', sub: 'interested ___ reading' },
+        { label: '+ on', emoji: '🔶', sub: 'depend ___ the weather' }
+      ],
+      items: [
+        { text: 'interested', bucket: 0 },
+        { text: 'believe', bucket: 0 },
+        { text: 'depend', bucket: 1 },
+        { text: 'rely', bucket: 1 }
+      ],
+      hint: 'interested in, believe in (+ in); depend on, rely on (+ on). Học giới từ kèm theo động từ.',
+      explain: 'interested in / believe in (+ in); depend on / rely on (+ on). Với nhóm B1, giới từ đi với động từ cần học thuộc như một cụm.',
+      vi: 'interested in, believe in (+ in); depend on, rely on (+ on).'
+    },
+    {
+      id: 'b-w31', skill: 'write', cefr: 'B1', kind: 'sort',
+      title: 'Tính từ -ing và -ed', task: 'Phân loại tính từ theo cách dùng',
+      ask: 'Phân loại tính từ theo nhóm:',
+      buckets: [
+        { label: '-ing · tả sự vật', emoji: '🎬', sub: 'The film was ___' },
+        { label: '-ed · tả cảm xúc người', emoji: '🙂', sub: 'I felt ___' }
+      ],
+      items: [
+        { text: 'boring', bucket: 0 },
+        { text: 'bored', bucket: 1 },
+        { text: 'exciting', bucket: 0 },
+        { text: 'excited', bucket: 1 }
+      ],
+      hint: 'Tính từ -ing tả thứ gây cảm giác (a boring film); -ed tả người đang có cảm xúc đó (I am bored).',
+      explain: 'a boring / exciting film (sự vật dùng -ing); I am bored / excited (người dùng -ed). Đây là cặp tính từ B1 rất hay bị nhầm.',
+      vi: 'Sự vật: boring, exciting; cảm xúc người: bored, excited.'
+    },
+    {
+      id: 'b-w32', skill: 'write', cefr: 'B1', kind: 'sort',
+      title: 'Từ nối bổ sung & tương phản', task: 'Phân loại từ nối theo chức năng',
+      ask: 'Phân loại từ nối theo chức năng:',
+      buckets: [
+        { label: 'Bổ sung', emoji: '➕', sub: 'I like tea ___ coffee' },
+        { label: 'Tương phản', emoji: '🔀', sub: 'It is cheap, ___ heavy' }
+      ],
+      items: [
+        { text: 'and', bucket: 0 },
+        { text: 'also', bucket: 0 },
+        { text: 'but', bucket: 1 },
+        { text: 'however', bucket: 1 }
+      ],
+      hint: 'and / also diễn đạt bổ sung; but / however diễn đạt tương phản. Lưu ý: “however” thường đứng đầu câu mới.',
+      explain: 'and, also (bổ sung); but, however (tương phản). Ví dụ: “The bag is cheap, however it is heavy.” — Tuy nhiên, “however” thường nối hai câu riêng.',
+      vi: 'and, also (bổ sung); but, however (tương phản).'
+    },
+
+    /* ══════════ B1 · VIẾT · nối cặp ══════════ */
+    {
+      id: 'b-w33', skill: 'write', cefr: 'B1', kind: 'match',
+      title: 'Phrasal verbs quen thuộc', task: 'Nối phrasal verb với nghĩa của nó',
+      ask: 'Nối mỗi phrasal verb với nghĩa đúng:',
+      left: ['give up', 'look after', 'run out of', 'put up with'],
+      right: ['take care of', 'tolerate', 'stop doing something', 'have none left'],
+      answer: [2, 0, 3, 1],
+      hint: 'give up = bỏ cuộc; look after = chăm sóc; run out of = hết (không còn); put up with = chịu đựng.',
+      explain: 'give up (bỏ cuộc), look after (chăm sóc), run out of (hết), put up with (chịu đựng). Phrasal verbs là một trọng tâm lớn ở trình độ B1.',
+      vi: 'give up = bỏ cuộc; look after = chăm sóc; run out of = hết; put up with = chịu đựng.'
+    },
+    {
+      id: 'b-w34', skill: 'write', cefr: 'B1', kind: 'match',
+      title: 'Cụm động từ - danh từ', task: 'Nối danh từ với động từ đi kèm đúng',
+      ask: 'Nối mỗi danh từ với động từ đi kèm nó:',
+      left: ['a photo', 'a mistake', 'homework', 'a shower'],
+      right: ['do', 'take', 'have', 'make'],
+      answer: [2, 3, 0, 1],
+      hint: 'take a photo; make a mistake; do homework; have a shower. Đây là các collocation (cụm từ cố định) trong tiếng Anh.',
+      explain: 'take a photo, make a mistake, do homework, have a shower. Các collocation là cặp từ đi với nhau cố định — học cả cụm, không dịch từng từ.',
+      vi: 'take a photo; make a mistake; do homework; have a shower.'
+    },
+
+    /* ══════════ B1 · VIẾT · gõ đáp án ══════════ */
+    {
+      id: 'b-t01', skill: 'write', cefr: 'B1', kind: 'type',
+      title: 'Sống ở đây năm năm', task: 'Gõ dạng đúng của động từ trong ngoặc',
+      cueVi: 'Tôi đã sống ở TP.HCM được năm năm rồi.',
+      ask: 'Gõ dạng đúng của động từ trong ngoặc:',
+      prompt: 'I ___ (live) in Sai Gon for five years.',
+      accept: ['have lived'],
+      hint: '“for five years” → thì hiện tại hoàn thành: have/has + V3. Chủ ngữ “I” dùng “have lived”.',
+      explain: '“I have lived in Sai Gon for five years.” = Tôi đã sống ở TP.HCM được năm năm rồi. Với “for + khoảng thời gian”, dùng hiện tại hoàn thành.',
+      vi: 'Tôi đã sống ở TP.HCM được năm năm rồi.'
+    },
+    {
+      id: 'b-t02', skill: 'write', cefr: 'B1', kind: 'type',
+      title: 'Nếu tôi là bạn', task: 'Gõ dạng đúng của động từ trong ngoặc',
+      cueVi: 'Nếu tôi là bạn, tôi sẽ học chăm hơn.',
+      ask: 'Gõ dạng đúng của động từ trong ngoặc:',
+      prompt: 'If I ___ (be) you, I would study harder.',
+      accept: ['were', 'was'],
+      hint: 'Câu điều kiện loại 2: If + quá khứ đơn. Với “to be”, dùng “were” cho mọi ngôi (informally “was” cũng được).',
+      explain: '“If I were you, I would study harder.” = Nếu tôi là bạn, tôi sẽ học chăm hơn. “If I were you” là mẫu câu khuyên bảo rất phổ biến.',
+      vi: 'Nếu tôi là bạn, tôi sẽ học chăm hơn.'
+    },
+    {
+      id: 'b-t03', skill: 'write', cefr: 'B1', kind: 'type',
+      title: 'Ngôi nhà được xây năm 1990', task: 'Gõ dạng đúng của động từ trong ngoặc',
+      cueVi: 'Ngôi nhà được xây vào năm 1990.',
+      ask: 'Gõ dạng đúng của động từ trong ngoặc:',
+      prompt: 'The house ___ (build) in 1990.',
+      accept: ['was built'],
+      hint: 'Câu bị động ở quá khứ đơn: was/were + V3. “The house” (số nhiều? không — số ít) → “was built”.',
+      explain: '“The house was built in 1990.” = Ngôi nhà được xây vào năm 1990. Bị động: be + V3 (build → built).',
+      vi: 'Ngôi nhà được xây vào năm 1990.'
+    },
+    {
+      id: 'b-t04', skill: 'write', cefr: 'B1', kind: 'type',
+      title: 'Giỏi ở việc gì?', task: 'Gõ dạng đúng của động từ trong ngoặc',
+      cueVi: 'Cô ấy giỏi nói tiếng Anh.',
+      ask: 'Gõ dạng đúng của động từ trong ngoặc:',
+      prompt: 'She is good at ___ (speak) English.',
+      accept: ['speaking'],
+      hint: 'Sau giới từ (at, in, of…), dùng động từ V-ing: “good at speaking”.',
+      explain: '“She is good at speaking English.” = Cô ấy giỏi nói tiếng Anh. Sau giới từ luôn là V-ing.',
+      vi: 'Cô ấy giỏi nói tiếng Anh.'
+    },
+
+    /* ══════════ B1 · NÓI · theo tình huống ══════════ */
+    {
+      id: 'b-s17', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'Rủ góp ý nhóm bạn', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Bạn cùng nhóm', avatar: '🧑‍🤝‍🧑', line: 'This project is really hard. We need a better plan.' },
+      say: {
+        text: "Why don't we split the work and start with the easy parts?",
+        vi: 'Sao chúng ta không chia việc và bắt đầu với những phần dễ?',
+        keywords: ['why', "don't", 'split', 'work', 'start', 'easy'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn phê bình kế hoạch của nhóm' },
+        { id: 'b', text: 'Khi bạn muốn gợi ý một cách giải pháp cho nhóm' },
+        { id: 'c', text: 'Khi bạn than phiền về công việc khó nhọc' },
+        { id: 'd', text: 'Khi bạn chia tay bạn bè sau giờ học' }
+      ],
+      answer: 1, eliminate: 0,
+      hint: '“Why don’t we + V” là cấu trúc gợi ý giải pháp. “split the work” = chia việc.',
+      explain: '“Why don’t we split the work and start with the easy parts?” = Sao chúng ta không chia việc và bắt đầu với phần dễ? Đây là cách gợi ý thân thiện, không áp đặt.',
+      vi: 'Sao chúng ta không chia việc và bắt đầu với những phần dễ?'
+    },
+    {
+      id: 'b-s18', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'Xin lỗi vì bỏ buổi club', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Thầy giáo', avatar: '👩‍🏫', line: 'You missed the English club last Wednesday.' },
+      say: {
+        text: "I'm sorry I missed it. I had to look after my little brother.",
+        vi: 'Mình xin lỗi vì đã bỏ buổi đó. Mình phải trông em trai nhỏ.',
+        keywords: ['sorry', 'missed', 'had', 'look', 'little', 'brother'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn giải thích lý do không tham gia một việc' },
+        { id: 'b', text: 'Khi bạn muốn rủ ai đó đi club tiếng Anh' },
+        { id: 'c', text: 'Khi bạn muốn hỏi đường đến trường' },
+        { id: 'd', text: 'Khi bạn gọi món trong căng tin' }
+      ],
+      answer: 0, eliminate: 2,
+      hint: '“I’m sorry I missed it” = mình xin lỗi vì đã bỏ lỡ — dùng để giải thích lý do không tham gia.',
+      explain: '“I’m sorry I missed it. I had to look after my little brother.” = Mình xin lỗi vì đã bỏ buổi đó. Mình phải trông em trai. “had to” = phải (quá khứ của must).',
+      vi: 'Mình xin lỗi vì đã bỏ buổi đó. Mình phải trông em trai nhỏ.'
+    },
+    {
+      id: 'b-s19', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'Nêu quan điểm riêng', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Bạn mới', avatar: '🧑', line: "I can't decide which university to study at." },
+      say: {
+        text: 'In my opinion, you should choose the one closest to your home.',
+        vi: 'Theo mình, bạn nên chọn trường gần nhà bạn nhất.',
+        keywords: ['my', 'opinion', 'should', 'choose', 'closest', 'home'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn nêu quan điểm cá nhân về một việc' },
+        { id: 'b', text: 'Khi bạn muốn hỏi ý kiến người khác' },
+        { id: 'c', text: 'Khi bạn khuyên ai đó tiết kiệm tiền' },
+        { id: 'd', text: 'Khi bạn giới thiệu gia đình mình' }
+      ],
+      answer: 0, eliminate: 1,
+      hint: '“In my opinion” = theo quan điểm của tôi — cấu trúc dùng để nêu ý kiến của chính mình.',
+      explain: '“In my opinion, you should choose the one closest to your home.” = Theo mình, bạn nên chọn trường gần nhà nhất. “In my opinion / I think” dùng để nêu quan điểm.',
+      vi: 'Theo mình, bạn nên chọn trường gần nhà bạn nhất.'
+    },
+    {
+      id: 'b-s20', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'Góp ý nhẹ nhàng', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Nhân viên quán cà phê', avatar: '👩‍🍳', line: 'Thank you for coming to our café!' },
+      say: {
+        text: 'Actually, the coffee here is a bit cold. Could you make it hotter, please?',
+        vi: 'Thực ra, cà phê ở đây hơi lạnh. Bạn có thể làm nó nóng hơn không?',
+        keywords: ['actually', 'coffee', 'cold', 'could', 'hotter'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn khen cà phê ở quán' },
+        { id: 'b', text: 'Khi bạn muốn góp ý nhẹ nhàng và yêu cầu cải thiện' },
+        { id: 'c', text: 'Khi bạn muốn nhân viên đóng cửa quán' },
+        { id: 'd', text: 'Khi bạn rủ bạn bè đi cà phê' }
+      ],
+      answer: 1, eliminate: 0,
+      hint: '“Could you + V” là cầu khiến lịch sự. Nói rõ vấn đề (cold) rồi mới yêu cầu cải thiện (hotter).',
+      explain: '“Actually, the coffee here is a bit cold. Could you make it hotter, please?” = Thực ra cà phê ở đây hơi lạnh. Bạn có thể làm nóng hơn không? Đây là cách góp ý lịch sự, không trách móc.',
+      vi: 'Thực ra, cà phê ở đây hơi lạnh. Bạn có thể làm nó nóng hơn không?'
+    },
+    {
+      id: 'b-s21', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'Kể về kế hoạch hè', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Bạn học', avatar: '🧑‍🦱', line: 'What are you going to do this summer?' },
+      say: {
+        text: "I'm going to volunteer at an animal shelter for two weeks.",
+        vi: 'Mình sẽ tình nguyện tại một trạm cứu hộ động vật trong hai tuần.',
+        keywords: ['going', 'volunteer', 'animal', 'shelter', 'weeks'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn trả lời câu hỏi về kế hoạch trong tương lai' },
+        { id: 'b', text: 'Khi bạn kể về một việc đã làm trong quá khứ' },
+        { id: 'c', text: 'Khi bạn hỏi lại người khác về mùa hè của họ' },
+        { id: 'd', text: 'Khi bạn than phiền về công việc nhàn nhạt' }
+      ],
+      answer: 0, eliminate: 2,
+      hint: '“I’m going to + V” nói kế hoạch đã dự tính ở tương lai. “volunteer” = làm tình nguyện.',
+      explain: '“I’m going to volunteer at an animal shelter for two weeks.” = Mình sẽ tình nguyện tại trạm cứu hộ động vật trong hai tuần. “be going to” dùng cho kế hoạch đã định trước.',
+      vi: 'Mình sẽ tình nguyện tại một trạm cứu hộ động vật trong hai tuần.'
+    },
+    {
+      id: 'b-s22', skill: 'speak', cefr: 'B1', kind: 'mc',
+      title: 'An ủi khi bạn buồn', task: 'Luyện nói theo mẫu rồi chọn ý đúng',
+      scene: { name: 'Lan', avatar: '👧', line: "I failed my maths exam yesterday. I'm so sad." },
+      say: {
+        text: "I'm really sorry to hear that. Don't worry, you can retake it next month.",
+        vi: 'Mình rất tiếc khi nghe vậy. Đừng lo, bạn có thể thi lại vào tháng tới.',
+        keywords: ['sorry', 'hear', 'worry', 'retake', 'month'], need: 0.6
+      },
+      ask: 'Bạn dùng câu vừa luyện nói khi nào?',
+      options: [
+        { id: 'a', text: 'Khi bạn muốn động viên, đồng cảm với người có tin buồn' },
+        { id: 'b', text: 'Khi bạn chúc mừng ai đó đạt thành tích cao' },
+        { id: 'c', text: 'Khi bạn yêu cầu ai đó học bài chăm hơn' },
+        { id: 'd', text: 'Khi bạn chào tạm biệt Lan trước khi đi' }
+      ],
+      answer: 0, eliminate: 1,
+      hint: '“I’m sorry to hear that” = mình rất tiếc khi nghe vậy — câu đồng cảm chuẩn khi người khác có tin buồn.',
+      explain: '“I’m really sorry to hear that. Don’t worry, you can retake it next month.” = Mình rất tiếc khi nghe vậy. Đừng lo, bạn có thể thi lại vào tháng tới. Đây là cách an ủi tự nhiên nhất.',
+      vi: 'Mình rất tiếc khi nghe vậy. Đừng lo, bạn có thể thi lại vào tháng tới.'
+    },
+
+    /* ══════════ B1 · NÓI · xếp thẻ từ ══════════ */
+    {
+      id: 'b-s23', skill: 'speak', cefr: 'B1', kind: 'builder',
+      title: 'Ước mơ đi Nhật', task: 'Luyện nói theo mẫu rồi xếp các thẻ từ thành câu đúng',
+      scene: { name: 'Bạn quốc tế', avatar: '🌏', line: 'Where would you like to travel one day?' },
+      say: {
+        text: 'I would love to visit Japan one day.',
+        vi: 'Mình rất muốn đi Nhật Bản một ngày nào đó.',
+        keywords: ['would', 'love', 'visit', 'Japan', 'day'], need: 0.6
+      },
+      ask: 'Xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['visit', 'love', 'to', 'I', 'would', 'Japan', 'one', 'day'],
+      order: [3, 4, 1, 2, 0, 5, 6, 7],
+      sentence: 'I would love to visit Japan one day.',
+      hint: '“would love to + V” = rất muốn làm gì — cách nói mong muốn lịch sự. “one day” = một ngày nào đó.',
+      explain: '“I would love to visit Japan one day.” = Mình rất muốn đi Nhật Bản một ngày nào đó. “would love to” là cách diễn đạt mong muốn nhẹ nhàng, lịch sự.',
+      vi: 'Mình rất muốn đi Nhật Bản một ngày nào đó.'
+    },
+    {
+      id: 'b-s24', skill: 'speak', cefr: 'B1', kind: 'builder',
+      title: 'Hoàn thành đúng hạn', task: 'Luyện nói theo mẫu rồi xếp các thẻ từ thành câu đúng',
+      scene: { name: 'Trưởng nhóm', avatar: '🧑‍🏫', line: 'Was the deadline project difficult?' },
+      say: {
+        text: 'We managed to finish it on time.',
+        vi: 'Chúng tôi đã xoay xở để hoàn thành nó đúng hạn.',
+        keywords: ['managed', 'finish', 'time'], need: 0.6
+      },
+      ask: 'Xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['finish', 'managed', 'to', 'We', 'it', 'on', 'time'],
+      order: [3, 1, 2, 0, 4, 5, 6],
+      sentence: 'We managed to finish it on time.',
+      hint: '“manage to + V” = xoay xở làm được gì trong hoàn cảnh khó. “on time” = đúng hạn.',
+      explain: '“We managed to finish it on time.” = Chúng tôi đã xoay xở để hoàn thành đúng hạn. “manage to” dùng khi làm được điều gì đó khó.',
+      vi: 'Chúng tôi đã xoay xở để hoàn thành nó đúng hạn.'
+    },
+    {
+      id: 'b-s25', skill: 'speak', cefr: 'B1', kind: 'builder',
+      title: 'Nhờ giúp đỡ', task: 'Luyện nói theo mẫu rồi xếp các thẻ từ thành câu đúng',
+      scene: { name: 'Đồng nghiệp', avatar: '🧑‍💼', line: 'Oh, that box looks heavy!' },
+      say: {
+        text: 'Could you give me a hand with this box, please?',
+        vi: 'Bạn có thể giúp mình với cái hộp này không?',
+        keywords: ['could', 'hand', 'box'], need: 0.6
+      },
+      ask: 'Xếp các thẻ từ thành câu hoàn chỉnh:',
+      chips: ['hand', 'this', 'Could', 'you', 'give', 'me', 'a', 'with', 'box', 'please'],
+      order: [2, 3, 4, 5, 6, 0, 7, 1, 8, 9],
+      sentence: 'Could you give me a hand with this box, please?',
+      hint: '“give me a hand” = giúp tôi một tay. “Could you + V...?” là cầu khiến lịch sự.',
+      explain: '“Could you give me a hand with this box, please?” = Bạn có thể giúp mình với cái hộp này không? “give someone a hand” là thành ngữ có nghĩa là giúp đỡ.',
+      vi: 'Bạn có thể giúp mình với cái hộp này không?'
     }
   ];
 
@@ -1462,6 +2155,7 @@
     SPEAK_BONUS: 5,
     A1_POINTS: 10,
     A2_POINTS: 20,
+    B1_POINTS: 30,
     BET_MULT: 2,
     ROUNDS_PER_CHAPTER: 2,
     MAX_LEVEL: LEVELS.length,

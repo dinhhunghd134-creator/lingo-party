@@ -12,7 +12,10 @@
 
   function levelPoints(level) {
     const q = DATA.LEVELS[level - 1];
-    return q.cefr === 'A1' ? DATA.A1_POINTS : DATA.A2_POINTS;
+    if (q.cefr === 'A1') return DATA.A1_POINTS;
+    if (q.cefr === 'A2') return DATA.A2_POINTS;
+    if (q.cefr === 'B1') return DATA.B1_POINTS;
+    return DATA.A2_POINTS;
   }
 
   function chapterOf(level) {

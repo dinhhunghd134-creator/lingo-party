@@ -1,6 +1,6 @@
-# Lingo Party - Đại tiệc Tiếng Anh A1–A2
+# Lingo Party - Đại tiệc Tiếng Anh A1–B1
 
-Web app học tiếng Anh (PWA, chơi offline): 16 vòng đấu, 6 dạng bài tập và 72 câu phòng luyện tập.
+Web app học tiếng Anh (PWA, chơi offline): 18 vòng đấu (9 chặng), 6 dạng bài tập và 114 câu phòng luyện tập (lọc theo trình độ A1/A2/B1).
 
 - Chơi trực tuyến: https://dinhhunghd134-creator.github.io/lingo-party/
 - Cài lên điện thoại/máy tính: mở link, bấm nút "Cài ứng dụng" (trên iPhone: Chia sẻ -> Thêm vào MH chính).
