@@ -1,0 +1,42 @@
+{
+  "name": "Lingo Party — Đại tiệc Tiếng Anh A1–A2",
+  "short_name": "Lingo Party",
+  "description": "Game học tiếng Anh A1–A2 sinh động với 4 kỹ năng Nghe, Nói, Đọc, Viết và 6 dạng bài tập: 16 vòng đấu (8 chặng), phòng luyện tập 72 câu, phao trợ giúp, cược sao ở chung kết.",
+  "lang": "vi",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#150e3e",
+  "theme_color": "#2a1b82",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo Party — Đại tiệc tiếng Anh A1–A2 (Nghe · Nói · Đọc · Viết)</title>
+<meta name="description" content="Lingo Party: game học tiếng Anh A1–A2 sinh động với 4 kỹ năng Nghe, Nói, Đọc, Viết và 6 dạng bài tập. Vượt 16 vòng (8 chặng), luyện thêm 72 câu trong Phòng luyện tập, dùng sao trợ giúp và cược sao ở vòng chung kết.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#2a1b82">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lingo Party">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div class="backdrop" aria-hidden="true">
+    <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+    <span class="bokeh b1"></span><span class="bokeh b2"></span><span class="bokeh b3"></span>
+    <span class="bokeh b4"></span><span class="bokeh b5"></span><span class="bokeh b6"></span>
+    <span class="float-emoji fe1">🎈</span><span class="float-emoji fe2">⭐</span><span class="float-emoji fe3">🎉</span>
+    <span class="float-emoji fe4">🎵</span><span class="float-emoji fe5">✨</span><span class="float-emoji fe6">🎪</span>
+  </div>
+
+  <header class="hud" aria-label="Bảng điều khiển trò chơi">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">🎪</span>
+      <div class="brand-text">
+        <h1>LINGO<span>PARTY</span></h1>
+        <p>A1–A2 · 4 kỹ năng · 6 dạng bài · 88 câu</p>
+      </div>
+    </div>
+
+    <div class="track-wrap">
+      <div class="track-pill">
+        <span class="track-label" id="hud-round">Vòng 1/16 · Nghe</span>
+        <ol class="track" id="track" aria-label="Tiến độ 16 vòng"></ol>
+      </div>
+    </div>
+
+    <div class="resources">
+      <div class="res res-stars" id="res-stars" title="Sao trợ giúp: dùng cho Phao trợ giúp, Cược sao ở Chung kết và Hồi sinh">
+        <span class="res-ico" aria-hidden="true">⭐</span><span class="res-lab">Sao</span><b id="hud-stars">3</b>
+      </div>
+      <div class="res res-energy" id="res-energy" title="Năng lượng: trả lời sai mất 1 ❤️. Hết ❤️ là dừng cuộc chơi">
+        <span class="hearts" id="hud-hearts" aria-hidden="true"></span><span class="sr-only" id="hud-energy-text">4 năng lượng</span>
+      </div>
+      <div class="res res-score" id="res-score" title="Điểm hiện tại">
+        <span class="res-ico" aria-hidden="true">🏆</span><b id="hud-score">0</b>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage" data-skill="listen" data-kind="mc" data-outcome="playing" aria-label="Sân khấu chính">
+      <div class="q-panel" id="q-panel"></div>
+      <div class="controls" id="controls"></div>
+      <div class="toast-layer" id="toast-layer" aria-hidden="true"></div>
+      <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+      <div class="overlay" id="overlay" hidden></div>
+    </section>
+
+    <aside class="side" aria-label="MC và luật chơi">
+      <div class="host-card">
+        <div class="host-avatar" aria-hidden="true">🦉</div>
+        <div class="host-info">
+          <div class="host-name">MC Cú Ollie <span class="host-role">dẫn chương trình</span></div>
+          <div class="host-bubble" id="host-say" aria-live="polite">Chào mừng tới Lingo Party! Vượt qua 16 vòng (8 chặng) để thành nhà vô địch nhé!</div>
+          <div class="host-sub" id="host-sub">Mỗi vòng là một thử thách tiếng Anh: Nghe, Đọc, Viết, Nói — với 6 dạng bài tập. Bấm “Phòng luyện tập” để luyện thêm 72 câu!</div>
+        </div>
+      </div>
+
+      <details class="rules-card">
+        <summary>📜 Luật chơi nhanh</summary>
+        <ul>
+          <li><b>🏆 Điểm:</b> trả lời đúng +10 điểm (A1) hoặc +20 điểm (A2). Đúng liên tiếp từ câu thứ hai: thêm +5 điểm mỗi câu.</li>
+          <li><b>❤️ Năng lượng:</b> trả lời sai mất 1 ❤️ và đứt mạch streak. Hết ❤️ là dừng cuộc chơi.</li>
+          <li><b>💡 Phao trợ giúp (−1 ⭐):</b> mở gợi ý và loại một đáp án sai của câu hiện tại (mỗi câu một lần).</li>
+          <li><b>⭐ Cược sao ở Chung kết (−1 ⭐):</b> nhân đôi điểm thưởng của vòng 16.</li>
+          <li><b>💫 Hồi sinh (−1 ⭐):</b> khi hết ❤️, đổi 1 ⭐ lấy 2 ❤️ để chơi tiếp tại chỗ, giữ nguyên điểm.</li>
+          <li><b>🎤 Luyện nói:</b> bấm micro và đọc to câu mẫu để nhận +5 điểm mỗi vòng Nói.</li>
+          <li><b>🎯 Phòng luyện tập:</b> 72 câu tự do, 6 dạng bài (trắc nghiệm, xếp từ, điền khuyết, phân loại, nối cặp, gõ đáp án) — không tốn sao.</li>
+          <li><b>🏁 Chiến thắng:</b> vượt qua cả 16 vòng. Sao còn lại được tính vào thành tích cuối cùng!</li>
+        </ul>
+      </details>
+
+      <div class="side-spacer"></div>
+
+      <button id="install-btn" class="side-btn side-btn-install" type="button" hidden>📲 Cài ứng dụng</button>
+      <button id="practice-btn" class="side-btn side-btn-practice" type="button">🎯 Phòng luyện tập · 72 câu</button>
+
+      <div class="side-actions">
+        <button id="sound-btn" class="side-btn" type="button" aria-pressed="true">🔊 Âm thanh: Bật</button>
+        <button id="reset-btn" class="side-btn" type="button">↺ Chơi lại</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<noscript>
+  <div style="padding:24px;color:#fff;font-family:sans-serif">Lingo Party cần JavaScript để chạy. Hãy bật JavaScript trong trình duyệt và tải lại trang.</div>
+</noscript>
+
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
