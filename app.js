@@ -1258,3 +1258,5 @@
   /* Khởi động: hiển thị câu 1 ngay lập tức, không có màn hình chặn. */
   render();
 })();
+
+/* v5: bản web GitHub Pages — tự cập nhật qua service worker (xem cap-nhat-web.ps1 ở thư mục dự án). */
