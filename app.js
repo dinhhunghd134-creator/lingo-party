@@ -52,6 +52,36 @@
     try { window.localStorage.setItem(PRACTICE_KEY, JSON.stringify(ui.practice.done)); } catch (e) {}
   }
 
+  /* Bài thi tốt nghiệp A1/A2 dùng khóa lưu riêng, hoàn toàn tách khỏi ván đua và phòng luyện tập. */
+  var GRAD_KEY = 'lingo-party-graduation-v1';
+  var GRAD = DATA.GRAD_EXAM || { size: 20, perSkill: 5, passPercent: 80 };
+  function gradNeed() { return Math.ceil((GRAD.size * GRAD.passPercent) / 100); }
+  function loadGradRecords() {
+    var out = {};
+    try {
+      var raw = window.localStorage.getItem(GRAD_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      if (obj && typeof obj === 'object') {
+        ['A1', 'A2'].forEach(function (lv) {
+          var r = obj[lv];
+          if (!r || typeof r !== 'object') return;
+          out[lv] = {
+            passed: !!r.passed,
+            best: (typeof r.best === 'number' && isFinite(r.best)) ? Math.max(0, Math.min(GRAD.size, Math.round(r.best))) : 0,
+            attempts: (typeof r.attempts === 'number' && isFinite(r.attempts)) ? Math.max(0, Math.round(r.attempts)) : 0
+          };
+        });
+      }
+    } catch (e) { out = {}; }
+    return out;
+  }
+  function saveGradRecords() {
+    try { window.localStorage.setItem(GRAD_KEY, JSON.stringify(ui.grad.records)); } catch (e) {}
+  }
+  function gradRecord(level) {
+    return ui.grad.records[level] || { passed: false, best: 0, attempts: 0 };
+  }
+
   var ui = {
     soundOn: true,
     hostText: INTRO.say,
@@ -68,15 +98,24 @@
     practice: {
       filterSkill: 'all', filterKind: 'all', filterCefr: 'all', id: null, q: null, hub: true,
       done: loadPracticeDone(), doneNow: false, feedback: null
-    }
+    },
+    grad: { records: loadGradRecords() },
+    exam: { state: null }
   };
 
-  /* Trạng thái đang thao tác: ván đua hay câu luyện tập. */
-  function A() { return (ui.mode === 'practice' && PS) ? PS : S; }
+  /* Trạng thái đang thao tác: ván đua, câu luyện tập hay bài thi tốt nghiệp. */
+  function A() {
+    if (ui.mode === 'exam' && ui.exam.state) return ui.exam.state;
+    return (ui.mode === 'practice' && PS) ? PS : S;
+  }
   function isPractice() { return ui.mode === 'practice'; }
+  function isExam() { return ui.mode === 'exam' && !!ui.exam.state; }
   var origLevel0 = DATA.LEVELS[0];
-  /* Câu hiện tại của chế độ đang chơi (ván đua lấy từ LEVELS, luyện tập lấy từ BANK). */
-  function qOf(st) { return isPractice() ? ui.practice.q : R.currentQuestion(st); }
+  /* Câu hiện tại của chế độ đang chơi (ván đua lấy từ LEVELS, luyện tập / thi lấy từ BANK). */
+  function qOf(st) {
+    if (isExam()) return R.examCurrent(ui.exam.state);
+    return isPractice() ? ui.practice.q : R.currentQuestion(st);
+  }
   function bankItem(id) {
     for (var i = 0; i < DATA.BANK.length; i++) if (DATA.BANK[i].id === id) return DATA.BANK[i];
     return null;
@@ -216,9 +255,15 @@
     return { score: say.keywords.length ? hits.length / say.keywords.length : 0, hits: hits };
   }
   function micDone(st, q) {
+    if (isExam()) return !!st.spoken;
     return !!(st.spoken && st.spoken[(isPractice() ? 0 : st.level) - 1]);
   }
   function defaultMicStatus(q, done) {
+    if (isExam()) {
+      if (done) return '✅ Đã luyện nói câu này!';
+      if (!q || q.skill !== 'speak') return '';
+      return 'Luyện nói tự do: bấm “Nói theo” rồi đọc to câu tiếng Anh (không tính điểm thi).';
+    }
     if (done) return '✅ Bạn đã nhận +5 điểm luyện nói của câu này!';
     if (!q || q.skill !== 'speak') return '';
     return 'Bấm “Nói theo” rồi đọc to câu tiếng Anh để nhận +5 điểm luyện nói.';
@@ -247,16 +292,29 @@
     if (btn) {
       btn.classList.toggle('is-listening', !!ui.mic.listening);
       btn.textContent = ui.mic.listening ? '⏹️ Đang nghe…' : '🎤 Nói theo';
-      btn.disabled = done || st.outcome !== 'playing' || (isPractice() && ui.practice.doneNow);
+      btn.disabled = done || st.outcome !== 'playing' || questionLocked();
     }
     if (self) {
-      self.hidden = !(ui.mic.showSelf && !done && st.outcome === 'playing' && !(isPractice() && ui.practice.doneNow));
+      self.hidden = !(ui.mic.showSelf && !done && st.outcome === 'playing' && !questionLocked());
       self.disabled = done;
     }
   }
   function awardSpeakBonus(transcript) {
     var st = A();
     var q = qOf(st);
+    if (isExam()) {
+      var gev = R.examAction(st, { type: 'speak' });
+      if (gev.kind !== 'speak') return;
+      SFX.pop();
+      var gsay = q.say || { text: '', keywords: [] }, gm = matchSpeech(transcript || '', gsay);
+      var gmsg = transcript ? ('✅ Nghe được: “' + transcript + '” (' + gm.hits.length + '/' + gsay.keywords.length + ' từ khoá)') : '✅ Đã ghi nhận phần luyện nói!';
+      ui.mic.listening = false;
+      setMic('ok', gmsg);
+      toast('🎤 Đã luyện nói câu này!', 'ok');
+      setHost('Luyện nói tốt lắm!', 'Phần luyện nói tự do không tính điểm — hãy chọn đáp án đúng cho câu hỏi nhé.');
+      render();
+      return;
+    }
     var ev = R.applySpeakBonus(st);
     if (ev.kind !== 'speak') return;
     SFX.correct(); bump('score'); burstConfetti(16);
@@ -273,7 +331,7 @@
     var st = A();
     var q = qOf(st);
     if (!q || q.skill !== 'speak' || st.outcome !== 'playing') return;
-    if (isPractice() && ui.practice.doneNow) return;
+    if (questionLocked()) return;
     if (micDone(st, q)) { setMic('ok', defaultMicStatus(q, true)); return; }
     if (!SR) {
       setMic('err', 'Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy nói to theo mẫu rồi bấm “Tôi đã nói đúng” nhé!', true);
@@ -344,7 +402,7 @@
     var st = A();
     var q = qOf(st);
     if (!q || q.skill !== 'speak' || st.outcome !== 'playing') return;
-    if (isPractice() && ui.practice.doneNow) return;
+    if (questionLocked()) return;
     if (micDone(st, q)) return;
     var ref = st;
     if (recog) { try { recog.abort(); } catch (e) {} }
@@ -425,12 +483,19 @@
      ========================================================= */
   var BUCKET_SOFT = ['#e8f0ff', '#fff0e3', '#e3f8f4', '#f3ebff'];
 
-  function curQ() { return isPractice() ? ui.practice.q : R.currentQuestion(S); }
+  function curQ() {
+    if (isExam()) return R.examCurrent(ui.exam.state);
+    return isPractice() ? ui.practice.q : R.currentQuestion(S);
+  }
   function practiceDoneNow() { return isPractice() && ui.practice.doneNow; }
+  function questionLocked() {
+    if (isExam()) return !!(ui.exam.state && ui.exam.state.locked);
+    return practiceDoneNow();
+  }
 
-  /* Trạng thái hiển thị của câu hiện tại (ván đua hoặc câu luyện tập). */
+  /* Trạng thái hiển thị của câu hiện tại (ván đua, câu luyện tập hoặc bài thi). */
   function viewState() {
-    var st = A(), q = curQ(), done = practiceDoneNow();
+    var st = A(), q = curQ(), done = questionLocked();
     var builder = done ? (q.order || []) : (st.builder || []);
     var fills = done ? (q.answers || []) : (st.fills || []);
     var placed = [];
@@ -456,7 +521,7 @@
   }
   function hintBoxHtml(q) {
     var st = A();
-    if (isPractice() || !st.hintUsed) return '';
+    if (isPractice() || isExam() || !st.hintUsed) return '';
     return '<div class="hint-box" role="note"><span class="hicon" aria-hidden="true">💡</span><span><b>Gợi ý:</b> ' + esc(q.hint) + '</span></div>';
   }
   function lifelineHtml(q) {
@@ -494,13 +559,16 @@
       '</div>' + fb;
   }
   function passageHtml(q) {
-    var p = q.passage;
-    return '<article class="passage" aria-label="Bài đọc">' +
-        '<div class="passage-top"><span>' + esc(p.tag) + '</span><span>' + esc(p.to) + '</span></div>' +
-        '<p class="passage-greet">' + esc(p.greet) + '</p>' +
-        '<div class="passage-lines">' + p.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
-        '<p class="passage-sign">' + esc(p.sign) + '</p>' +
-      '</article>';
+    var p = q.passage || {};
+    var html = '<article class="passage" aria-label="Bài đọc">';
+    if (p.tag || p.to) {
+      html += '<div class="passage-top"><span>' + esc(p.tag || '') + '</span>' + (p.to ? '<span>' + esc(p.to) + '</span>' : '') + '</div>';
+    }
+    if (p.title) html += '<p class="passage-title">' + esc(p.title) + '</p>';
+    if (p.greet) html += '<p class="passage-greet">' + esc(p.greet) + '</p>';
+    html += '<div class="passage-lines">' + (p.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>';
+    if (p.sign) html += '<p class="passage-sign">' + esc(p.sign) + '</p>';
+    return html + '</article>';
   }
   function speakSceneHtml(q) {
     var s = q.scene, say = q.say;
@@ -549,6 +617,33 @@
     }
     return '<div class="pf-box bad" role="status"><b>🔁 ' + esc(fb.msg || 'Chưa đúng rồi!') + '</b> Cứ thử lại nhé — phòng luyện tập không trừ điểm hay sao.</div>';
   }
+  function examAnswerText(q) {
+    if (q.kind === 'mc') return q.options[q.answer].text;
+    if (q.kind === 'builder') return q.sentence;
+    if (q.kind === 'cloze') {
+      return String(q.text).replace(/\[(\d+)\]/g, function (_, n) {
+        var idx = q.answers[Number(n)];
+        return idx === undefined ? '___' : q.bank[idx];
+      });
+    }
+    if (q.kind === 'sort') return q.items.map(function (it) { return it.text + ' → ' + q.buckets[it.bucket].label; }).join('; ');
+    if (q.kind === 'match') return q.left.map(function (l, i) { return l + ' → ' + q.right[q.answer[i]]; }).join('; ');
+    if (q.kind === 'type') return q.accept.join(' / ');
+    return '';
+  }
+  function examFeedbackHtml() {
+    if (!isExam()) return '';
+    var E = ui.exam.state;
+    if (!E || !E.locked) return '';
+    var q = R.examCurrent(E);
+    var ok = !!E.lastCorrect;
+    return '<div class="pf-box exam-fb ' + (ok ? 'ok' : 'bad') + '" id="exam-feedback" role="status">' +
+        '<b>' + (ok ? '🎉 Chính xác! +1 câu đúng' : '❌ Chưa đúng!') + '</b> ' + esc(q.explain) +
+        '<span class="pf-vi">' + esc(q.vi) + '</span>' +
+        (ok ? '' : '<span class="pf-vi exam-answer">✅ Đáp án đúng: <b>' + esc(examAnswerText(q)) + '</b></span>') +
+        '<button id="exam-next-btn" class="primary-btn exam-next-btn" type="button">' + (E.index >= E.total - 1 ? '🏁 Xem kết quả' : 'Câu tiếp theo ›') + '</button>' +
+      '</div>';
+  }
   function bodyHtml(q, v) {
     var h = '';
     if (q.skill === 'listen') h += listenStageHtml(q);
@@ -571,14 +666,17 @@
         '<span class="skill-pill">' + sk.icon + ' ' + sk.vi + ' <i>' + q.cefr + '</i></span>' +
         '<span class="kind-pill">' + kd.icon + ' ' + kd.vi + '</span>' +
         '<span class="q-topic">' + (q.finale ? '👑 Chung kết · ' : '') + esc(q.title) + '</span>' +
-        (isPractice() ? '<span class="q-reward practice-tag">🎯 Luyện tập</span>' : rewardBlock()) +
+        (isPractice() ? '<span class="q-reward practice-tag">🎯 Luyện tập</span>' : isExam() ? '<span class="q-reward exam-tag">🎓 Thi tốt nghiệp ' + esc(ui.exam.state.level) + '</span>' : rewardBlock()) +
       '</div>';
   }
   function questionHtml(q) {
     var v = viewState();
+    var note = isPractice() ? '🎯 Phòng luyện tập: không tốn sao, không giới hạn lượt sai — làm chậm mà chắc nhé!'
+      : isExam() ? ('🎓 Thi tốt nghiệp ' + esc(ui.exam.state.level) + ': ' + GRAD.size + ' câu · mỗi câu chỉ làm một lượt · đạt từ ' + gradNeed() + '/' + GRAD.size + ' (' + GRAD.passPercent + '%) để nhận huy hiệu.')
+      : '';
     return qHeadHtml(q) +
-      '<div class="q-body ' + q.skill + '-body kind-' + q.kind + '">' + practiceFeedbackHtml() + bodyHtml(q, v) + hintBoxHtml(q) + '</div>' +
-      '<div class="lifeline-row">' + (isPractice() ? '<span class="lifeline-note practice-note">🎯 Phòng luyện tập: không tốn sao, không giới hạn lượt sai — làm chậm mà chắc nhé!</span>' : lifelineHtml(q)) + '</div>';
+      '<div class="q-body ' + q.skill + '-body kind-' + q.kind + '">' + (isExam() ? examFeedbackHtml() : practiceFeedbackHtml()) + bodyHtml(q, v) + hintBoxHtml(q) + '</div>' +
+      '<div class="lifeline-row">' + ((isPractice() || isExam()) ? '<span class="lifeline-note practice-note">' + note + '</span>' : lifelineHtml(q)) + '</div>';
   }
 
   /* ---------- Khu vực điều khiển theo dạng bài ---------- */
@@ -587,7 +685,8 @@
     for (var i = 0; i < q.options.length; i++) {
       var out = !v.done && R.isOut(v.st, i);
       var right = v.done && i === q.answer;
-      html += '<button class="option' + (out ? ' is-out' : '') + (right ? ' is-right' : '') + '" id="opt-' + i + '" data-opt="' + i + '" type="button" style="--k:' + OPT_COLORS[i % OPT_COLORS.length] + '"' + ((out || v.done) ? ' disabled' : '') + '>' +
+      var wrongPick = v.done && isExam() && v.st.picked === i && i !== q.answer;
+      html += '<button class="option' + (out ? ' is-out' : '') + (wrongPick ? ' is-wrong' : '') + (right ? ' is-right' : '') + '" id="opt-' + i + '" data-opt="' + i + '" type="button" style="--k:' + OPT_COLORS[i % OPT_COLORS.length] + '"' + ((out || v.done) ? ' disabled' : '') + '>' +
           '<span class="opt-key" aria-hidden="true">' + (right ? '✓' : KEYS[i]) + '</span>' +
           '<span class="opt-text">' + esc(q.options[i].text) + '</span>' +
           (out ? '<span class="opt-out">đã loại</span>' : '') + '</button>';
@@ -748,6 +847,35 @@
         '<button id="practice-rand-btn" class="ghost-btn" type="button">🎲 Ngẫu nhiên</button>' +
       '</div>';
   }
+  function hubItemHtml(q, done) {
+    var sk = DATA.SKILLS[q.skill], kd = DATA.KINDS[q.kind], isDone = !!done[q.id];
+    return '<button class="hub-item' + (isDone ? ' is-done' : '') + '" id="hub-' + q.id + '" data-bank-id="' + q.id + '" type="button" title="' + esc(q.title + ' · ' + kd.vi + ' · ' + q.cefr) + '" style="--sk:' + sk.color + '">' +
+        '<span class="hub-ico" aria-hidden="true">' + sk.icon + '</span>' +
+        '<span class="hub-txt"><b>' + esc(q.title) + '</b><i>' + kd.icon + ' ' + kd.vi + ' · ' + q.cefr + '</i></span>' +
+        '<span class="hub-tick" aria-hidden="true">' + (isDone ? '✓' : '') + '</span></button>';
+  }
+  function gradCardHtml() {
+    var need = gradNeed();
+    function card(level) {
+      var r = gradRecord(level);
+      var badge = r.passed
+        ? '<span class="grad-badge is-pass" id="grad-badge-' + level.toLowerCase() + '">🎓 Đã tốt nghiệp ' + level + '</span>'
+        : '<span class="grad-badge" id="grad-badge-' + level.toLowerCase() + '">Chưa có huy hiệu ' + level + '</span>';
+      var detail = r.passed
+        ? 'Tốt nghiệp rồi! Cao nhất ' + r.best + '/' + GRAD.size + ' câu đúng.'
+        : (r.attempts > 0 ? 'Cao nhất ' + r.best + '/' + GRAD.size + ' · cần ' + need + '/' + GRAD.size + ' để đạt.' : GRAD.size + ' câu · ' + GRAD.perSkill + ' câu mỗi kỹ năng · đạt từ ' + need + '/' + GRAD.size + ' (' + GRAD.passPercent + '%).');
+      return '<div class="grad-option' + (r.passed ? ' is-passed' : '') + '" data-grad-level="' + level + '">' +
+          '<div class="grad-option-top"><span class="grad-lv">' + level + '</span>' + badge + '</div>' +
+          '<p class="grad-detail">' + esc(detail) + '</p>' +
+          '<button class="grad-btn' + (r.passed ? ' is-passed' : '') + '" id="grad-start-' + level.toLowerCase() + '" data-grad-start="' + level + '" type="button">' + (r.passed ? '🔄 Thi lại ' + level : '🎓 Thi tốt nghiệp ' + level) + '</button>' +
+        '</div>';
+    }
+    var passedCount = (gradRecord('A1').passed ? 1 : 0) + (gradRecord('A2').passed ? 1 : 0);
+    return '<section class="grad-card" id="grad-card" aria-label="Thi tốt nghiệp A1/A2">' +
+        '<div class="grad-head"><span class="grad-ico" aria-hidden="true">🎓</span><div class="grad-title"><h3>Thi tốt nghiệp A1 / A2</h3><p>' + GRAD.size + ' câu ngẫu nhiên mỗi trình độ · đủ 4 kỹ năng (' + GRAD.perSkill + ' câu/kỹ năng) · đạt ≥ ' + GRAD.passPercent + '% để nhận huy hiệu.</p></div><span class="grad-count" id="grad-count">' + passedCount + '/2 huy hiệu</span></div>' +
+        '<div class="grad-options">' + card('A1') + card('A2') + '</div>' +
+      '</section>';
+  }
   function renderPracticeHub() {
     var list = filteredBank();
     var done = ui.practice.done;
@@ -766,19 +894,51 @@
       '<div class="filter-row" role="group" aria-label="Lọc theo trình độ"><span class="filter-lab">Trình độ</span>' + fCefr.map(function (p) {
         return '<button class="filter-chip' + (ui.practice.filterCefr === p[0] ? ' is-on' : '') + '" data-fcefr="' + p[0] + '" type="button">' + p[1] + '</button>';
       }).join('') + '</div>';
-    var items = list.map(function (q) {
-      var sk = DATA.SKILLS[q.skill], kd = DATA.KINDS[q.kind], isDone = !!done[q.id];
-      return '<button class="hub-item' + (isDone ? ' is-done' : '') + '" id="hub-' + q.id + '" data-bank-id="' + q.id + '" type="button" title="' + esc(q.title + ' · ' + kd.vi + ' · ' + q.cefr) + '" style="--sk:' + sk.color + '">' +
-          '<span class="hub-ico" aria-hidden="true">' + sk.icon + '</span>' +
-          '<span class="hub-txt"><b>' + esc(q.title) + '</b><i>' + kd.icon + ' ' + kd.vi + ' · ' + q.cefr + '</i></span>' +
-          '<span class="hub-tick" aria-hidden="true">' + (isDone ? '✓' : '') + '</span></button>';
-    }).join('');
+
+    var cefrOrder = ['A1', 'A2', 'B1'];
+    var groupsHtml = '';
+    cefrOrder.forEach(function (c) {
+      var cList = list.filter(function (q) { return q.cefr === c; });
+      if (!cList.length) return;
+      var units = (DATA.UNITS && DATA.UNITS[c]) || [];
+      var cDone = 0;
+      cList.forEach(function (q) { if (done[q.id]) cDone++; });
+      var inner = '';
+      var known = {};
+      var shownUnits = 0;
+      units.forEach(function (u) {
+        known[u.id] = true;
+        var uList = cList.filter(function (q) { return q.topic === u.id; });
+        if (!uList.length) return;
+        shownUnits += 1;
+        var uDone = 0;
+        uList.forEach(function (q) { if (done[q.id]) uDone++; });
+        inner += '<div class="hub-unit" data-unit="' + u.id + '">' +
+            '<div class="hub-unit-head"><span class="hub-unit-name">' + esc(u.label) + '</span><span class="hub-unit-count">' + uList.length + ' câu · đã đúng ' + uDone + '/' + uList.length + '</span></div>' +
+            '<div class="hub-grid">' + uList.map(function (q) { return hubItemHtml(q, done); }).join('') + '</div>' +
+          '</div>';
+      });
+      var loose = cList.filter(function (q) { return !known[q.topic]; });
+      if (loose.length) {
+        inner += '<div class="hub-unit" data-unit="other">' +
+            '<div class="hub-unit-head"><span class="hub-unit-name">Khác</span><span class="hub-unit-count">' + loose.length + ' câu</span></div>' +
+            '<div class="hub-grid">' + loose.map(function (q) { return hubItemHtml(q, done); }).join('') + '</div>' +
+          '</div>';
+      }
+      groupsHtml += '<section class="hub-tier" data-tier="' + c + '">' +
+          '<div class="hub-tier-head"><span class="hub-cefr cefr-' + c.toLowerCase() + '">' + c + '</span><b>' + cList.length + ' câu</b><span class="hub-tier-sub">' + shownUnits + ' chủ đề · đã đúng ' + cDone + '/' + cList.length + '</span></div>' +
+          inner +
+        '</section>';
+    });
+    if (!groupsHtml) groupsHtml = '<div class="hub-empty">Không có câu nào khớp bộ lọc — thử bỏ bớt bộ lọc nhé!</div>';
+
     els.qPanel.innerHTML = '<div class="practice-hub">' +
-        '<div class="hub-head"><span class="hub-badge" aria-hidden="true">🎯</span><div class="hub-title"><h2>Phòng luyện tập</h2><p>' + DATA.BANK.length + ' câu luyện thêm · 4 kỹ năng · 6 dạng bài tập. Luyện tự do, không tốn sao và không ảnh hưởng chặng đua ' + DATA.MAX_LEVEL + ' vòng.</p></div>' +
+        '<div class="hub-head"><span class="hub-badge" aria-hidden="true">🎯</span><div class="hub-title"><h2>Phòng luyện tập</h2><p>' + DATA.BANK.length + ' câu luyện thêm (A1 150 · A2 150 · B1 42) · 4 kỹ năng · 6 dạng bài tập. Luyện tự do không tốn sao, hoặc thi tốt nghiệp A1/A2 để nhận huy hiệu — không ảnh hưởng chặng đua ' + DATA.MAX_LEVEL + ' vòng.</p></div>' +
         '<span class="hub-progress" id="hub-progress">Đã làm đúng <b>' + practiceDoneCount() + '</b>/' + DATA.BANK.length + '</span></div>' +
+        gradCardHtml() +
         '<div class="hub-filters">' + f + '</div>' +
         '<div class="hub-count" id="hub-count">Hiển thị <b>' + list.length + '</b>/' + DATA.BANK.length + ' câu' + (list.length ? '' : ' — thử bỏ bớt bộ lọc nhé!') + '</div>' +
-        '<div class="hub-grid">' + items + '</div>' +
+        '<div class="hub-groups" id="hub-groups">' + groupsHtml + '</div>' +
       '</div>';
   }
   function focusType() {
@@ -790,6 +950,8 @@
     if (!q) return;
     stopSpeaking(); try { if (recog) recog.abort(); } catch (e) {}
     DATA.LEVELS[0] = origLevel0;
+    ui.exam.state = null;
+    ui.mode = 'practice';
     ui.practice.id = id;
     ui.practice.q = q;
     ui.practice.hub = false;
@@ -827,7 +989,7 @@
     startPracticeQuestion(pick.id);
   }
   function onPracticeToggle() {
-    if (isPractice()) { exitPractice(); return; }
+    if (isPractice() || isExam()) { exitPractice(); return; }
     stopSpeaking(); try { if (recog) recog.abort(); } catch (e) {}
     ui.raceHost = { say: ui.hostText, sub: ui.hostSub };
     ui.mode = 'practice';
@@ -843,6 +1005,7 @@
     stopSpeaking(); try { if (recog) recog.abort(); } catch (e) {}
     DATA.LEVELS[0] = origLevel0;
     ui.mode = 'race';
+    ui.exam.state = null;
     ui.practice.hub = true;
     var h = ui.raceHost;
     setHost(h ? h.say : INTRO.say, h ? h.sub : INTRO.sub);
@@ -852,6 +1015,7 @@
 
   function renderPractice() {
     DATA.LEVELS[0] = origLevel0;
+    els.stage.classList.remove('is-exam');
     els.stage.dataset.outcome = 'playing';
     els.soundBtn.textContent = ui.soundOn ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
     els.soundBtn.setAttribute('aria-pressed', String(ui.soundOn));
@@ -871,6 +1035,12 @@
       els.controls.innerHTML = '';
       els.controls.style.display = 'none';
       els.overlay.hidden = true; els.overlay.innerHTML = '';
+      window.gameState = {
+        game: 'lingo-party', mode: 'practice', action: 'hub', outcome: 'playing',
+        level: 1, maxLevel: DATA.MAX_LEVEL, score: 0, stars: S.stars, energy: S.energy,
+        done: practiceDoneCount(), total: DATA.BANK.length,
+        graduation: { A1: gradRecord('A1'), A2: gradRecord('A2') }
+      };
     } else {
       els.stage.classList.remove('is-practice-hub');
       var q = ui.practice.q;
@@ -900,10 +1070,194 @@
   }
 
   /* =========================================================
+     Thi tốt nghiệp A1/A2: 20 câu ngẫu nhiên (5 câu / kỹ năng)
+     — dùng bản sao logic thuần trong rules.js, không đụng tới S.
+     ========================================================= */
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sampleExamQuestions(level) {
+    var picked = [];
+    Object.keys(DATA.SKILLS).forEach(function (sk) {
+      var pool = DATA.BANK.filter(function (q) { return q.cefr === level && q.skill === sk; });
+      var need = Math.min(GRAD.perSkill, pool.length);
+      picked = picked.concat(shuffled(pool).slice(0, need));
+    });
+    return shuffled(picked);
+  }
+  function startExam(level) {
+    if (level !== 'A1' && level !== 'A2') return;
+    stopSpeaking(); try { if (recog) recog.abort(); } catch (e) {}
+    DATA.LEVELS[0] = origLevel0;
+    ui.mode = 'exam';
+    ui.practice.hub = true; ui.practice.q = null; ui.practice.doneNow = false; ui.practice.feedback = null;
+    ui.typeDraft = '';
+    ui.exam.state = R.examCreate(level, sampleExamQuestions(level), GRAD);
+    resetMic();
+    setHost('Thi tốt nghiệp ' + level + ' bắt đầu!', GRAD.size + ' câu · mỗi kỹ năng ' + GRAD.perSkill + ' câu · mỗi câu một lượt · đúng từ ' + gradNeed() + '/' + GRAD.size + ' (' + GRAD.passPercent + '%) để nhận huy hiệu 🎓 ' + level + '.');
+    SFX.pop();
+    render();
+    scheduleExamAudio();
+  }
+  function scheduleExamAudio() {
+    var E = ui.exam.state;
+    if (!E || E.status !== 'playing') return;
+    var q = R.examCurrent(E);
+    if (!q || q.skill !== 'listen') return;
+    var idx = E.index, qid = q.id;
+    setTimeout(function () {
+      if (!isExam() || ui.exam.state !== E || E.index !== idx || E.locked) return;
+      var cur = R.examCurrent(E);
+      if (cur && cur.id === qid) playCurrentAudio(1);
+    }, 380);
+  }
+  function exitExamToHub() {
+    stopSpeaking(); try { if (recog) recog.abort(); } catch (e) {}
+    ui.exam.state = null;
+    ui.mode = 'practice';
+    ui.practice.hub = true; ui.practice.q = null; ui.practice.doneNow = false; ui.practice.feedback = null;
+    ui.typeDraft = '';
+    resetMic();
+    DATA.LEVELS[0] = origLevel0;
+    setHost('Phòng luyện tập', 'Chọn một câu để luyện tự do, hoặc thi tốt nghiệp A1/A2 để nhận huy hiệu 🎓 nhé!');
+    render();
+  }
+  function examDotsHtml(E) {
+    var dots = '';
+    for (var i = 0; i < E.total; i++) {
+      var cls = 'exam-dot';
+      var a = E.answered[i];
+      if (a) cls += a.correct ? ' ok' : ' bad';
+      else if (i === E.index) cls += ' now';
+      dots += '<i class="' + cls + '" aria-hidden="true"></i>';
+    }
+    return dots;
+  }
+  function examBarHtml(E) {
+    return '<div class="exam-bar">' +
+        '<span class="exam-pill">🎓 Thi tốt nghiệp ' + esc(E.level) + '</span>' +
+        '<span class="exam-pos" id="exam-pos">Câu ' + (E.index + 1) + '/' + E.total + '</span>' +
+        '<span class="exam-dots" id="exam-dots" aria-label="Tiến độ ' + (E.index + 1) + ' trên ' + E.total + '">' + examDotsHtml(E) + '</span>' +
+        '<span class="exam-pos exam-score-now">Đúng <b>' + E.correct + '</b> · cần ' + gradNeed() + '</span>' +
+        '<span class="exam-spacer"></span>' +
+        '<button id="exam-quit-btn" class="ghost-btn" type="button">Thoát bài thi</button>' +
+      '</div>';
+  }
+  function examBreakdownHtml(E) {
+    var out = '';
+    Object.keys(DATA.SKILLS).forEach(function (sk) {
+      var total = 0, ok = 0;
+      E.questions.forEach(function (q, i) {
+        if (q.skill !== sk) return;
+        total++;
+        var a = E.answered[i];
+        if (a && a.correct) ok++;
+      });
+      if (!total) return;
+      var info = DATA.SKILLS[sk];
+      var cls = ok === total ? ' is-full' : (ok * 2 < total ? ' is-low' : '');
+      out += '<div class="exam-skill' + cls + '" data-exam-skill="' + sk + '">' +
+          '<span class="exam-skill-ico" aria-hidden="true">' + info.icon + '</span>' +
+          '<b>' + esc(info.vi) + '</b><span>' + ok + '/' + total + '</span></div>';
+    });
+    return out;
+  }
+  function renderExamResult(E) {
+    var passed = !!E.passed;
+    var pct = R.examPercent(E);
+    var rec = gradRecord(E.level);
+    return '<div class="exam-result ' + (passed ? 'is-pass' : 'is-fail') + '" id="exam-result" role="status">' +
+        '<div class="exam-result-emoji" aria-hidden="true">' + (passed ? '🎓' : '📘') + '</div>' +
+        '<h2 class="exam-result-title">' + (passed ? 'ĐẠT TỐT NGHIỆP ' + esc(E.level) + '!' : 'CHƯA ĐẠT TỐT NGHIỆP ' + esc(E.level)) + '</h2>' +
+        '<p class="exam-result-sub">' + (passed
+          ? 'Xuất sắc! Bạn đã vượt qua bài thi tốt nghiệp ' + esc(E.level) + ' và nhận huy hiệu 🎓 ' + esc(E.level) + ' trong Phòng luyện tập.'
+          : 'Cần đạt từ ' + gradNeed() + '/' + E.total + ' câu (' + E.passPercent + '%) để tốt nghiệp ' + esc(E.level) + '. Ôn thêm rồi thi lại nhé — không giới hạn số lần thi!') + '</p>' +
+        '<div class="exam-score"><b id="exam-score">' + E.correct + '/' + E.total + '</b><span>' + pct + '% · cần ' + gradNeed() + '/' + E.total + '</span></div>' +
+        '<div class="exam-skills">' + examBreakdownHtml(E) + '</div>' +
+        '<p class="exam-rec" id="exam-rec">' + (rec.passed
+          ? '🎓 Huy hiệu ' + esc(E.level) + ' đã lưu · cao nhất ' + rec.best + '/' + E.total + ' · ' + rec.attempts + ' lượt thi'
+          : 'Chưa có huy hiệu ' + esc(E.level) + ' · cao nhất ' + rec.best + '/' + E.total + ' · ' + rec.attempts + ' lượt thi') + '</p>' +
+        '<div class="exam-result-actions">' +
+          (passed
+            ? '<button id="exam-hub-btn" class="primary-btn" type="button">📚 Về phòng luyện tập</button><button id="exam-retry-btn" class="secondary-btn" data-grad-start="' + E.level + '" type="button">🔄 Thi lại ' + esc(E.level) + '</button>'
+            : '<button id="exam-retry-btn" class="primary-btn" data-grad-start="' + E.level + '" type="button">🔄 Thi lại ' + esc(E.level) + '</button><button id="exam-hub-btn" class="secondary-btn" type="button">📚 Về phòng luyện tập</button>') +
+        '</div>' +
+      '</div>';
+  }
+  function examQuestionHtml(E, q) {
+    return examBarHtml(E) + questionHtml(q);
+  }
+  function renderExam() {
+    var E = ui.exam && ui.exam.state;
+    if (!E) { ui.mode = 'race'; render(); return; }
+    DATA.LEVELS[0] = origLevel0;
+    if (els.practiceBtn) { els.practiceBtn.textContent = '🏁 Quay lại chặng đua'; els.practiceBtn.classList.add('is-on'); }
+    els.soundBtn.textContent = ui.soundOn ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+    els.soundBtn.setAttribute('aria-pressed', String(ui.soundOn));
+    /* Không đụng tới sao / năng lượng của ván đua — HUD chỉ hiển thị tiến độ bài thi. */
+    els.hudStars.textContent = '—';
+    els.hudHearts.innerHTML = '';
+    els.hudEnergyText.textContent = 'Thi tốt nghiệp không dùng năng lượng';
+    els.hudScore.textContent = E.correct + '/' + E.total;
+    renderTrack();
+    els.stage.classList.remove('is-practice-hub');
+    els.stage.classList.add('is-exam');
+    if (E.status === 'finished') {
+      els.stage.dataset.skill = 'read';
+      els.stage.dataset.kind = 'mc';
+      els.stage.dataset.outcome = 'playing';
+      els.hudRound.textContent = (E.passed ? 'Đạt tốt nghiệp ' : 'Chưa đạt tốt nghiệp ') + E.level + ' · ' + E.correct + '/' + E.total;
+      els.controls.style.display = 'none';
+      els.controls.innerHTML = '';
+      els.overlay.hidden = true; els.overlay.innerHTML = '';
+      els.qPanel.innerHTML = renderExamResult(E);
+      els.hostSay.textContent = ui.hostText;
+      els.hostSub.textContent = ui.hostSub;
+      els.hostSub.hidden = !ui.hostSub;
+      window.gameState = R.examPublish(E);
+      var primary = els.qPanel.querySelector('.exam-result-actions button');
+      if (primary) { try { primary.focus({ preventScroll: true }); } catch (e) { try { primary.focus(); } catch (e2) {} } }
+      return;
+    }
+    var q = R.examCurrent(E);
+    if (!q) {
+      els.stage.dataset.outcome = 'playing';
+      els.qPanel.innerHTML = '';
+      els.controls.style.display = 'none';
+      els.controls.innerHTML = '';
+      window.gameState = R.examPublish(E);
+      return;
+    }
+    els.stage.dataset.skill = q.skill;
+    els.stage.dataset.kind = q.kind;
+    els.stage.dataset.outcome = 'playing';
+    els.hudRound.textContent = 'Thi ' + E.level + ' · Câu ' + (E.index + 1) + '/' + E.total + ' · ' + DATA.SKILLS[q.skill].vi;
+    var key = 'x:' + E.level + ':' + E.index + ':' + q.id;
+    if (ui.mic.keyShown !== key) { resetMic(); ui.mic.keyShown = key; }
+    var v = viewState();
+    els.qPanel.innerHTML = examQuestionHtml(E, q);
+    els.controls.style.display = '';
+    els.controls.innerHTML = controlsHtml(q, v);
+    els.overlay.hidden = true; els.overlay.innerHTML = '';
+    syncMic();
+    if (q.kind === 'type' && !E.locked) focusType();
+    els.hostSay.textContent = ui.hostText;
+    els.hostSub.textContent = ui.hostSub;
+    els.hostSub.hidden = !ui.hostSub;
+    window.gameState = R.examPublish(E);
+  }
+
+  /* =========================================================
      Render tổng + công bố trạng thái
      ========================================================= */
   function render() {
     if (ui.mode === 'practice') { renderPractice(); return; }
+    if (ui.mode === 'exam' && ui.exam.state) { renderExam(); return; }
     DATA.LEVELS[0] = origLevel0;
     var q = R.currentQuestion(S);
     var shown = (S.outcome === 'won' || S.outcome === 'lost') ? DATA.LEVELS[S.level - 1] : q;
@@ -977,8 +1331,74 @@
     DATA.LEVELS[0] = ui.practice.q;
     try { return fn(PS); } finally { DATA.LEVELS[0] = orig; }
   }
+  function runExam(act) {
+    if (!isExam()) return { kind: 'ignored' };
+    return R.examAction(ui.exam.state, act);
+  }
+  function handleExamEvent(ev) {
+    var E = ui.exam.state;
+    if (!E) return;
+    var q = R.examCurrent(E);
+    if (ev.kind === 'exam-judged') {
+      ui.typeDraft = '';
+      if (ev.correct) {
+        SFX.correct(); bump('score'); burstConfetti(16);
+        toast('🎉 Chính xác! ' + E.correct + '/' + E.total + ' câu đúng', 'ok');
+        setHost('Chính xác! +1 câu đúng', q.explain + ' → ' + q.vi);
+      } else {
+        SFX.wrong(); bump('energy');
+        toast('❌ Chưa đúng! Xem đáp án đúng bên dưới nhé.', 'bad', 1900);
+        setHost('Chưa đúng câu này rồi!', 'Đáp án đúng: ' + examAnswerText(q) + '. Còn ' + (E.total - E.index - 1) + ' câu phía trước — cố lên nhé!');
+      }
+      render();
+      var nb = document.getElementById('exam-next-btn');
+      if (nb) { try { nb.focus({ preventScroll: true }); } catch (e) { try { nb.focus(); } catch (e2) {} } }
+      return;
+    }
+    /* Bước làm dở: chip, fill, place, link, select, clear, speak */
+    if (ev.kind === 'clear' || ev.kind === 'select') SFX.click(); else SFX.pop();
+    render();
+    if (q.kind === 'type' && !E.locked) focusType();
+  }
+  function onExamNext() {
+    if (!isExam()) return;
+    var E = ui.exam.state;
+    var ev = R.examNext(E);
+    if (ev.kind === 'ignored') return;
+    if (ev.kind === 'exam-finished') {
+      var rec = gradRecord(E.level);
+      rec.attempts += 1;
+      if (E.correct > rec.best) rec.best = E.correct;
+      if (E.passed) rec.passed = true;
+      ui.grad.records[E.level] = rec;
+      saveGradRecords();
+      ui.typeDraft = '';
+      resetMic();
+      if (E.passed) {
+        SFX.win(); burstConfetti(52);
+        toast('🎓 Đạt tốt nghiệp ' + E.level + '! ' + E.correct + '/' + E.total + ' câu đúng', 'ok', 2800);
+        setHost('CHÚC MỪNG TỐT NGHIỆP ' + E.level + '! Bạn đúng ' + E.correct + '/' + E.total + ' câu (' + R.examPercent(E) + '%).', 'Huy hiệu 🎓 ' + E.level + ' đã được lưu vào Phòng luyện tập — hãy thử thi tốt nghiệp trình độ tiếp theo nhé!');
+        setTimeout(function () { burstConfetti(56); }, 380);
+      } else {
+        SFX.lose();
+        toast('📘 Chưa đạt ' + E.level + ' (' + E.correct + '/' + E.total + ') — thi lại nhé!', 'info', 2600);
+        setHost('Chưa đạt tốt nghiệp ' + E.level + ' lần này!', 'Bạn đúng ' + E.correct + '/' + E.total + ' câu (' + R.examPercent(E) + '%). Cần từ ' + gradNeed() + '/' + E.total + ' câu — ôn thêm rồi thi lại nhé, không giới hạn lượt!');
+      }
+      render();
+      return;
+    }
+    if (ev.kind === 'next') {
+      ui.typeDraft = '';
+      resetMic();
+      var nq = ev.q;
+      setHost('Câu ' + (E.index + 1) + '/' + E.total + ' · ' + DATA.SKILLS[nq.skill].vi + ' · ' + nq.title, 'Mỗi câu chỉ làm một lượt — đọc kỹ rồi chọn đáp án nhé!');
+      render();
+      scheduleExamAudio();
+    }
+  }
   function handleEvent(ev, source) {
     if (!ev || ev.kind === 'ignored') return;
+    if (isExam()) { handleExamEvent(ev); return; }
     var practice = isPractice(), q = curQ();
     if (ev.kind === 'correct' || ev.kind === 'won') {
       if (practice) {
@@ -1033,21 +1453,21 @@
     if (practice) ui.practice.feedback = null;
     render();
   }
-  function onAnswer(i) { handleEvent(runRules(function (st) { return R.applyAnswer(st, i); }), 'mc'); }
-  function onChip(i) { handleEvent(runRules(function (st) { return R.applyChip(st, i); }), 'builder'); }
-  function onBlank(i) { handleEvent(runRules(function (st) { return R.applyBlank(st, i); }), 'cloze'); }
-  function onSort(i, b) { handleEvent(runRules(function (st) { return R.applySort(st, i, b); }), 'sort'); }
-  function onMatchLeft(i) { handleEvent(runRules(function (st) { return R.applyMatchLeft(st, i); }), 'match'); }
-  function onMatchRight(j) { handleEvent(runRules(function (st) { return R.applyMatchRight(st, j); }), 'match'); }
-  function onClear() { handleEvent(runRules(function (st) { return R.applyClear(st); }), 'clear'); }
+  function onAnswer(i) { handleEvent(isExam() ? runExam({ type: 'answer', value: i }) : runRules(function (st) { return R.applyAnswer(st, i); }), 'mc'); }
+  function onChip(i) { handleEvent(isExam() ? runExam({ type: 'chip', value: i }) : runRules(function (st) { return R.applyChip(st, i); }), 'builder'); }
+  function onBlank(i) { handleEvent(isExam() ? runExam({ type: 'blank', value: i }) : runRules(function (st) { return R.applyBlank(st, i); }), 'cloze'); }
+  function onSort(i, b) { handleEvent(isExam() ? runExam({ type: 'sort', item: i, bucket: b }) : runRules(function (st) { return R.applySort(st, i, b); }), 'sort'); }
+  function onMatchLeft(i) { handleEvent(isExam() ? runExam({ type: 'matchLeft', left: i }) : runRules(function (st) { return R.applyMatchLeft(st, i); }), 'match'); }
+  function onMatchRight(j) { handleEvent(isExam() ? runExam({ type: 'matchRight', right: j }) : runRules(function (st) { return R.applyMatchRight(st, j); }), 'match'); }
+  function onClear() { handleEvent(isExam() ? runExam({ type: 'clear' }) : runRules(function (st) { return R.applyClear(st); }), 'clear'); }
   function onTypeSubmit() {
     var inp = document.getElementById('type-input');
     var val = inp ? inp.value : ui.typeDraft;
     if (!String(val || '').trim()) { if (inp) inp.focus(); return; }
-    handleEvent(runRules(function (st) { return R.applyType(st, val); }), 'type');
+    handleEvent(isExam() ? runExam({ type: 'type', text: val }) : runRules(function (st) { return R.applyType(st, val); }), 'type');
   }
   function onHint() {
-    if (isPractice() || S.outcome !== 'playing') return;
+    if (isPractice() || isExam() || S.outcome !== 'playing') return;
     var ev = R.applyHint(S);
     if (ev.kind === 'ignored') return;
     SFX.hint(); bump('stars');
@@ -1058,7 +1478,7 @@
     render();
   }
   function onBet() {
-    if (isPractice() || S.outcome !== 'playing') return;
+    if (isPractice() || isExam() || S.outcome !== 'playing') return;
     var ev = R.applyBet(S);
     if (ev.kind === 'ignored') return;
     SFX.hint(); bump('stars');
@@ -1067,7 +1487,7 @@
     render();
   }
   function onRevive() {
-    if (isPractice()) return;
+    if (isPractice() || isExam()) return;
     var ev = R.applyRevive(S);
     if (ev.kind === 'ignored') return;
     SFX.hint(); bump('stars'); bump('energy');
@@ -1079,8 +1499,9 @@
     stopSpeaking();
     try { if (recog) recog.abort(); } catch (e) {}
     DATA.LEVELS[0] = origLevel0;
-    var wasPractice = isPractice();
+    var wasPractice = isPractice() || isExam();
     ui.mode = 'race';
+    ui.exam.state = null;
     ui.practice.hub = true; ui.practice.doneNow = false; ui.practice.feedback = null; ui.practice.q = null;
     R.reset(S);
     ui.fallbackId = ''; ui.shakeOnce = false; ui.lastOutcome = 'playing'; ui.typeDraft = '';
@@ -1110,7 +1531,7 @@
   }
   function playCurrentAudio(mult) {
     var st = A(), q = curQ();
-    if (!q || q.skill !== 'listen' || st.outcome !== 'playing' || practiceDoneNow()) return;
+    if (!q || q.skill !== 'listen' || st.outcome !== 'playing' || questionLocked()) return;
     if (!ui.soundOn) { toast('🔇 Âm thanh đang tắt — bật ở nút “Âm thanh” nhé!', 'info'); return; }
     if (ttsBroken) { revealFallback(q); return; }
     var rate = Math.max(0.5, (q.audio.rate || 0.95) * (mult || 1));
@@ -1208,6 +1629,9 @@
     if (id === 'sound-btn') { toggleSound(); return; }
     if (id === 'install-btn') { onInstall(); return; }
     if (id === 'practice-btn') { onPracticeToggle(); return; }
+    if (id === 'exam-next-btn') { onExamNext(); return; }
+    if (id === 'exam-quit-btn' || id === 'exam-hub-btn') { exitExamToHub(); return; }
+    if (t.hasAttribute('data-grad-start')) { startExam(t.getAttribute('data-grad-start')); return; }
     if (id === 'practice-hub-btn') { ui.practice.hub = true; ui.practice.feedback = null; render(); return; }
     if (id === 'practice-next-btn') { nextPractice(1); return; }
     if (id === 'practice-prev-btn') { nextPractice(-1); return; }
@@ -1230,8 +1654,15 @@
       return;
     }
     if (ev.repeat) return;
+    if (isExam() && ui.exam.state && ui.exam.state.status === 'playing' && ui.exam.state.locked) {
+      if (ev.key === 'Enter') {
+        if (ev.target && ev.target.id === 'exam-next-btn') return;
+        ev.preventDefault(); onExamNext();
+      }
+      return;
+    }
     var st = A(), q = curQ();
-    if (!q || st.outcome !== 'playing' || practiceDoneNow()) return;
+    if (!q || st.outcome !== 'playing' || questionLocked()) return;
     if (ev.key >= '1' && ev.key <= '9') {
       var n = Number(ev.key) - 1;
       if (q.kind === 'mc' && n < q.options.length) { ev.preventDefault(); onAnswer(n); }
@@ -1269,4 +1700,4 @@
   render();
 })();
 
-/* v5: bản web GitHub Pages — tự cập nhật qua service worker (xem cap-nhat-web.ps1 ở thư mục dự án). */
+/* v7: 342 câu luyện tập (A1 150 · A2 150 · B1 42) + Thi tốt nghiệp A1/A2 — tự cập nhật qua service worker (xem cap-nhat-web.ps1 ở thư mục dự án). */

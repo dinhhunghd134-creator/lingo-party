@@ -700,3 +700,103 @@ button:focus-visible,summary:focus-visible{outline:3px solid #ffd76a;outline-off
   .practice-bar{gap:6px}
   .practice-pos{font-size:11px}
 }
+
+/* ---------- Đọc: tiêu đề bài đọc (menu / notice / story) ---------- */
+.passage-title{margin:0 0 4px;font:800 16.5px/1.28 var(--font-read);color:#2f2308;letter-spacing:.01em}
+
+/* ---------- Thi tốt nghiệp: thẻ câu hỏi ---------- */
+.q-reward.exam-tag{background:#efeaff;border-color:#c9bcff;color:#3a2a9c}
+.option.is-right{border-color:#12b886;background:#effcf7;box-shadow:0 4px 0 #b5ead7}
+.option.is-right .opt-key{background:#12b886;box-shadow:none}
+.option.is-wrong{border-color:#e0324d;background:#fff0f2;box-shadow:0 4px 0 #f7c6cf}
+.option.is-wrong .opt-key{background:#e0324d;box-shadow:none}
+.option.is-right .opt-text,.option.is-wrong .opt-text{font-weight:700}
+.pf-box.exam-fb .exam-next-btn{margin-left:auto;flex:0 0 auto;padding:7px 14px;font-size:12.5px;border-radius:11px;align-self:center}
+.pf-box.exam-fb .exam-answer{flex:0 0 100%}
+.exam-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+.exam-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#efeaff;border:1.5px solid #c9bcff;color:#3a2a9c;font-size:11.5px;font-weight:800;white-space:nowrap}
+.exam-pos{font-size:11.5px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+.exam-pos b{color:#4b3fb8}
+.exam-dots{display:inline-flex;align-items:center;gap:3px}
+.exam-dot{display:block;width:9px;height:9px;border-radius:50%;background:#e6e0f6}
+.exam-dot.ok{background:#12b886}
+.exam-dot.bad{background:#e0324d}
+.exam-dot.now{background:#fff;box-shadow:0 0 0 2px #5b4bd8}
+.exam-spacer{flex:1;min-width:0}
+.exam-bar .ghost-btn{padding:5px 9px;font-size:11.5px}
+
+/* ---------- Thi tốt nghiệp: màn hình kết quả ---------- */
+.exam-result{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:4px 6px 10px;animation:pop .24s ease}
+.exam-result-emoji{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(160deg,#ffe08a,#ffab1c);box-shadow:0 5px 0 #d08a00}
+.exam-result.is-fail .exam-result-emoji{background:linear-gradient(160deg,#d9d2ff,#9d8df0);box-shadow:0 5px 0 #6b5bb8}
+.exam-result-title{margin:2px 0 0;font-size:26px;line-height:1.1;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.exam-result.is-pass .exam-result-title{color:#0a7a5c}
+.exam-result-sub{margin:0;max-width:540px;font-size:13px;line-height:1.42;font-weight:600;color:var(--ink-soft)}
+.exam-score{display:flex;align-items:baseline;gap:8px;padding:4px 14px;border-radius:14px;background:#f5f1ff;border:1.5px solid #ded5fb}
+.exam-score b{font-size:30px;line-height:1.05;font-weight:900;color:#4b3fb8}
+.exam-score span{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.exam-skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;max-width:520px}
+.exam-skill{display:flex;align-items:center;gap:5px;min-width:0;padding:6px 9px;border-radius:12px;background:#fff;border:1.5px solid #e6e0f6;font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+.exam-skill b{font-size:12px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.exam-skill span:last-child{margin-left:auto;font-weight:900;color:#4b3fb8}
+.exam-skill-ico{font-size:14px;line-height:1}
+.exam-skill.is-full{border-color:#b5ead7;background:#f1fcf7}
+.exam-skill.is-full span:last-child{color:#0a8a63}
+.exam-skill.is-low{border-color:#f7c6cf;background:#fff4f6}
+.exam-skill.is-low span:last-child{color:#c22a42}
+.exam-rec{margin:0;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.exam-result-actions{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:3px}
+.exam-result-actions .primary-btn,.exam-result-actions .secondary-btn{padding:11px 18px;font-size:13.5px}
+
+/* ---------- Phòng luyện tập: thẻ thi tốt nghiệp ---------- */
+.grad-card{display:flex;flex-direction:column;gap:7px;padding:9px 11px;border-radius:16px;background:linear-gradient(160deg,#f4f0ff,#fff8e8);border:1.5px solid #ddd3fb}
+.grad-head{display:flex;align-items:center;gap:8px}
+.grad-ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:linear-gradient(160deg,#ffe08a,#ffab1c);box-shadow:0 3px 0 #d08a00}
+.grad-title{flex:1;min-width:0}
+.grad-title h3{margin:0;font-size:14px;line-height:1.2;font-weight:900;color:var(--ink)}
+.grad-title p{margin:1px 0 0;font-size:11px;line-height:1.32;font-weight:600;color:var(--ink-soft)}
+.grad-count{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#4b3fb8;background:#fff;border:1.5px solid #ddd3fb;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.grad-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.grad-option{display:flex;flex-direction:column;gap:4px;min-width:0;padding:7px 9px;border-radius:13px;background:#fff;border:1.5px solid #e6e0f6}
+.grad-option.is-passed{border-color:#f0c96a;background:#fffaf0}
+.grad-option-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grad-lv{display:grid;place-items:center;min-width:34px;padding:2px 6px;border-radius:8px;background:#4b3fb8;color:#fff;font-size:12px;font-weight:900;letter-spacing:.03em}
+.grad-option.is-passed .grad-lv{background:#e08a00}
+.grad-badge{font-size:11px;font-weight:800;color:var(--ink-faint);background:#f3f0fb;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.grad-badge.is-pass{color:#7a4a00;background:#ffe7a3}
+.grad-detail{margin:0;font-size:11px;line-height:1.32;font-weight:600;color:var(--ink-soft);flex:1}
+.grad-btn{align-self:flex-start;padding:6px 12px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(180deg,#6c5ce7,#4b3fb8);color:#fff;font-size:12px;font-weight:800;line-height:1.2;box-shadow:0 3px 0 #33268f;transition:transform .1s ease,box-shadow .1s ease}
+.grad-btn:hover{transform:translateY(-1px)}
+.grad-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #33268f}
+.grad-btn.is-passed{background:linear-gradient(180deg,#ffbf3f,#ef9300);color:#3b2200;box-shadow:0 3px 0 #b56d00}
+
+/* ---------- Phòng luyện tập: nhóm theo trình độ & chủ đề ---------- */
+.hub-groups{display:flex;flex-direction:column;gap:10px}
+.hub-tier{display:flex;flex-direction:column;gap:7px}
+.hub-tier-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-bottom:4px;border-bottom:1.5px solid #ece6f8}
+.hub-cefr{display:inline-grid;place-items:center;min-width:36px;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.03em;color:#fff;background:#4b3fb8}
+.hub-cefr.cefr-a1{background:#16a37f}
+.hub-cefr.cefr-a2{background:#3f7ef7}
+.hub-cefr.cefr-b1{background:#b053d8}
+.hub-tier-head b{font-size:13px;font-weight:900;color:var(--ink)}
+.hub-tier-sub{font-size:11px;font-weight:700;color:var(--ink-faint)}
+.hub-unit{display:flex;flex-direction:column;gap:5px}
+.hub-unit-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.hub-unit-name{font-size:12px;font-weight:800;color:var(--ink-soft)}
+.hub-unit-count{font-size:10.5px;font-weight:700;color:var(--ink-faint);white-space:nowrap}
+.hub-empty{padding:14px;border-radius:14px;background:#f7f4ff;border:1.5px dashed #d6cdf1;font-size:13px;font-weight:700;color:var(--ink-soft);text-align:center}
+
+@media (max-width:960px){
+  .exam-bar{gap:5px}
+  .exam-dot{width:7px;height:7px}
+  .exam-result-title{font-size:22px}
+  .exam-skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pf-box.exam-fb .exam-next-btn{margin-left:0}
+  .grad-head{flex-wrap:wrap}
+  .grad-count{margin-left:42px}
+}
+@media (max-width:520px){
+  .grad-options{grid-template-columns:1fr}
+  .exam-bar .exam-dots{order:5;flex:1 0 100%}
+  .exam-result{justify-content:flex-start}
+}

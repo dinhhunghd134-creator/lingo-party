@@ -378,6 +378,239 @@
     return { kind: 'revive', energy: S.energy, stars: S.stars };
   }
 
+  /* ── Thi tốt nghiệp A1/A2: 20 câu ngẫu nhiên, mỗi câu một lượt, đạt ≥ 80% ── */
+  function examCreate(level, questions, cfg) {
+    cfg = cfg || DATA.GRAD_EXAM || { size: 20, perSkill: 5, passPercent: 80 };
+    return {
+      level: level,
+      questions: (questions || []).slice(),
+      total: (questions || []).length,
+      index: 0,
+      correct: 0,
+      passPercent: cfg.passPercent || 80,
+      status: 'playing',       // playing | finished
+      outcome: 'playing',      // playing | won | lost (chỉ đổi khi kết thúc bài thi)
+      passed: false,
+      locked: false,           // câu hiện tại đã chấm xong chưa
+      lastCorrect: null,
+      picked: -1,
+      answered: [],
+      action: 'exam-start',
+      builder: [], fills: [], placed: [], links: [], sel: 0,
+      hintElim: -1, wrongOpts: [],
+      spoken: false, spokenBonus: 0
+    };
+  }
+
+  function examCurrent(E) {
+    return (E && E.questions && E.questions[E.index]) ? E.questions[E.index] : null;
+  }
+
+  function examPercent(E) {
+    return E && E.total ? Math.round((E.correct * 100) / E.total) : 0;
+  }
+
+  function examClearWork(E) {
+    E.builder = []; E.fills = []; E.placed = []; E.links = []; E.sel = 0;
+    E.locked = false; E.lastCorrect = null; E.picked = -1; E.spoken = false;
+  }
+
+  function examEnsureProgress(E, q) {
+    if (q.kind === 'sort' && E.placed.length !== q.items.length) {
+      E.placed = q.items.map(function () { return -1; });
+    }
+    if (q.kind === 'match' && E.links.length !== q.left.length) {
+      E.links = q.left.map(function () { return -1; });
+      E.sel = 0;
+    }
+  }
+
+  function examJudge(E, q, correct, response, picked) {
+    E.correct += correct ? 1 : 0;
+    E.locked = true;
+    E.lastCorrect = !!correct;
+    E.picked = (picked === undefined) ? -1 : picked;
+    E.answered[E.index] = { correct: !!correct, response: response };
+    E.action = correct ? 'exam-correct' : 'exam-wrong';
+    E.outcome = 'playing';
+    return { kind: 'exam-judged', correct: !!correct, q: q, index: E.index, score: E.correct, total: E.total, action: E.action };
+  }
+
+  /* Một thao tác trong bài thi. Trả về kind 'ignored' nếu không hợp lệ. */
+  function examAction(E, act) {
+    if (!E || E.status !== 'playing' || E.locked || !act) return { kind: 'ignored' };
+    const q = examCurrent(E);
+    if (!q) return { kind: 'ignored' };
+    const t = act.type;
+
+    if (t === 'answer') {
+      if (q.kind !== 'mc') return { kind: 'ignored' };
+      const idx = act.value;
+      if (!Number.isInteger(idx) || idx < 0 || idx >= q.options.length) return { kind: 'ignored' };
+      return examJudge(E, q, idx === q.answer, String(idx), idx);
+    }
+
+    if (t === 'chip') {
+      if (q.kind !== 'builder') return { kind: 'ignored' };
+      const c = act.value;
+      if (!Number.isInteger(c) || c < 0 || c >= q.chips.length) return { kind: 'ignored' };
+      if (E.builder.indexOf(c) !== -1 || E.builder.length >= q.chips.length) return { kind: 'ignored' };
+      E.builder.push(c);
+      if (E.builder.length < q.chips.length) {
+        E.action = 'chip';
+        return { kind: 'chip', q: q, placed: E.builder.length, total: q.chips.length };
+      }
+      const picked = E.builder.slice();
+      let correct;
+      if (q.unit === 'letters') {
+        const word = picked.map(function (i) { return q.chips[i]; }).join('');
+        correct = word.toLowerCase() === String(q.sentence).trim().toLowerCase();
+      } else {
+        correct = picked.every(function (ci, i) { return ci === q.order[i]; });
+      }
+      return examJudge(E, q, correct, picked.join('.'), -1);
+    }
+
+    if (t === 'blank') {
+      if (q.kind !== 'cloze') return { kind: 'ignored' };
+      const b = act.value;
+      if (!Number.isInteger(b) || b < 0 || b >= q.bank.length) return { kind: 'ignored' };
+      if (E.fills.length >= q.answers.length) return { kind: 'ignored' };
+      E.fills.push(b);
+      if (E.fills.length < q.answers.length) {
+        E.action = 'fill';
+        return { kind: 'fill', q: q, placed: E.fills.length, total: q.answers.length };
+      }
+      const picked = E.fills.slice();
+      const correct = picked.every(function (bi, i) { return bi === q.answers[i]; });
+      return examJudge(E, q, correct, picked.join('.'), -1);
+    }
+
+    if (t === 'sort') {
+      if (q.kind !== 'sort') return { kind: 'ignored' };
+      examEnsureProgress(E, q);
+      const itemIdx = act.item, bucketIdx = act.bucket;
+      if (!Number.isInteger(itemIdx) || itemIdx < 0 || itemIdx >= q.items.length) return { kind: 'ignored' };
+      if (!Number.isInteger(bucketIdx) || bucketIdx < 0 || bucketIdx >= q.buckets.length) return { kind: 'ignored' };
+      if (E.placed[itemIdx] !== -1) return { kind: 'ignored' };
+      E.placed[itemIdx] = bucketIdx;
+      const count = E.placed.filter(function (b) { return b !== -1; }).length;
+      if (count < q.items.length) {
+        E.action = 'place';
+        return { kind: 'place', q: q, placed: count, total: q.items.length };
+      }
+      const picked = E.placed.slice();
+      const correct = picked.every(function (bi, i) { return bi === q.items[i].bucket; });
+      return examJudge(E, q, correct, picked.join('.'), -1);
+    }
+
+    if (t === 'matchLeft') {
+      if (q.kind !== 'match') return { kind: 'ignored' };
+      examEnsureProgress(E, q);
+      const li = act.left;
+      if (!Number.isInteger(li) || li < 0 || li >= q.left.length || E.links[li] !== -1) return { kind: 'ignored' };
+      E.sel = li; E.action = 'select';
+      return { kind: 'select', q: q, sel: li };
+    }
+
+    if (t === 'matchRight') {
+      if (q.kind !== 'match') return { kind: 'ignored' };
+      examEnsureProgress(E, q);
+      const ri = act.right;
+      if (!Number.isInteger(ri) || ri < 0 || ri >= q.right.length || E.links.indexOf(ri) !== -1) return { kind: 'ignored' };
+      let active = E.sel;
+      if (!Number.isInteger(active) || active < 0 || active >= q.left.length || E.links[active] !== -1) {
+        active = E.links.indexOf(-1);
+        if (active === -1) return { kind: 'ignored' };
+        E.sel = active;
+      }
+      E.links[active] = ri;
+      const count = E.links.filter(function (v) { return v !== -1; }).length;
+      if (count < q.left.length) {
+        let next = -1;
+        for (let k = 1; k <= q.left.length; k++) {
+          const j = (active + k) % q.left.length;
+          if (E.links[j] === -1) { next = j; break; }
+        }
+        E.sel = next === -1 ? 0 : next;
+        E.action = 'link';
+        return { kind: 'link', q: q, sel: E.sel, placed: count, total: q.left.length };
+      }
+      const picked = E.links.slice();
+      const correct = picked.every(function (r, i) { return r === q.answer[i]; });
+      return examJudge(E, q, correct, picked.join('.'), -1);
+    }
+
+    if (t === 'type') {
+      if (q.kind !== 'type') return { kind: 'ignored' };
+      const norm = normalizeText(act.text);
+      if (!norm) return { kind: 'ignored' };
+      const ok = q.accept.some(function (a) { return normalizeText(a) === norm; });
+      return examJudge(E, q, ok, norm, -1);
+    }
+
+    if (t === 'clear') {
+      examEnsureProgress(E, q);
+      if (q.kind === 'builder' && E.builder.length) E.builder = [];
+      else if (q.kind === 'cloze' && E.fills.length) E.fills = [];
+      else if (q.kind === 'sort' && E.placed.some(function (b) { return b !== -1; })) E.placed = q.items.map(function () { return -1; });
+      else if (q.kind === 'match' && E.links.some(function (v) { return v !== -1; })) { E.links = q.left.map(function () { return -1; }); E.sel = 0; }
+      else return { kind: 'ignored' };
+      E.action = 'clear';
+      return { kind: 'clear', q: q };
+    }
+
+    if (t === 'speak') {
+      if (E.spoken) return { kind: 'ignored' };
+      E.spoken = true;
+      E.action = 'exam-speak';
+      return { kind: 'speak', q: q, gain: 0 };
+    }
+
+    return { kind: 'ignored' };
+  }
+
+  /* Sang câu kế tiếp (hoặc kết thúc bài thi). */
+  function examNext(E) {
+    if (!E || E.status !== 'playing' || !E.locked) return { kind: 'ignored' };
+    if (E.index >= E.total - 1) {
+      E.passed = (E.correct * 100) >= (E.passPercent * E.total);
+      E.status = 'finished';
+      E.outcome = E.passed ? 'won' : 'lost';
+      E.action = 'exam-finish';
+      return { kind: 'exam-finished', passed: E.passed, score: E.correct, total: E.total, percent: examPercent(E), level: E.level };
+    }
+    E.index += 1;
+    E.action = 'exam-next';
+    examClearWork(E);
+    return { kind: 'next', index: E.index, total: E.total, q: examCurrent(E) };
+  }
+
+  /* Dữ liệu công khai cho bài thi tốt nghiệp (không đụng tới ván đua). */
+  function examPublish(E) {
+    const q = examCurrent(E);
+    if (!q) return { game: 'lingo-party', mode: 'graduation', outcome: 'playing', action: E.action };
+    const out = {
+      game: 'lingo-party', mode: 'graduation',
+      level: E.index + 1, maxLevel: E.total, chapter: 0,
+      ids: E.questions.map(function (x) { return x.id; }),
+      sample: E.questions.map(function (x) { return { id: x.id, skill: x.skill, kind: x.kind, cefr: x.cefr }; }),
+      outcome: E.status === 'finished' ? E.outcome : 'playing',
+      skill: q.skill, cefr: q.cefr, kind: q.kind,
+      stars: 0, energy: 0, score: E.correct, streak: 0, firstTry: E.correct,
+      action: E.action, lastAction: E.action,
+      questionId: q.id, index: E.index + 1, total: E.total,
+      correct: E.correct, percent: examPercent(E),
+      locked: !!E.locked, lastCorrect: E.lastCorrect,
+      examLevel: E.level, passed: E.status === 'finished' ? !!E.passed : false,
+      answered: E.answered.map(function (a) { return { correct: !!(a && a.correct) }; })
+    };
+    if (E.status === 'finished') {
+      out.settlement = { correct: E.correct, total: E.total, percent: examPercent(E), passed: !!E.passed, level: E.level };
+    }
+    return out;
+  }
+
   function payoffOf(S) {
     return { score: S.score, stars: S.stars, energy: S.energy, firstTry: S.firstTry };
   }
@@ -443,6 +676,12 @@
     applyBet: applyBet,
     applySpeakBonus: applySpeakBonus,
     applyRevive: applyRevive,
+    examCreate: examCreate,
+    examCurrent: examCurrent,
+    examAction: examAction,
+    examNext: examNext,
+    examPercent: examPercent,
+    examPublish: examPublish,
     payoffOf: payoffOf,
     solutionKey: solutionKey,
     publish: publish
